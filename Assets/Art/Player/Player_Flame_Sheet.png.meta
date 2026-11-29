@@ -1,0 +1,650 @@
+fileFormatVersion: 2
+guid: 1821ec51fba589e4c9b785deeba1c27d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7477601429675759989
+    second: Player_Flame_Sheet_0
+  - first:
+      213: 3566037304302481439
+    second: Player_Flame_Sheet_1
+  - first:
+      213: 1364119392139544205
+    second: Player_Flame_Sheet_2
+  - first:
+      213: -4237223408640947198
+    second: Player_Flame_Sheet_3
+  - first:
+      213: 7778338251410979257
+    second: Player_Flame_Sheet_4
+  - first:
+      213: 2429650190841233964
+    second: Player_Flame_Sheet_5
+  - first:
+      213: -4447292497682916934
+    second: Player_Flame_Sheet_6
+  - first:
+      213: -791243918772345708
+    second: Player_Flame_Sheet_7
+  - first:
+      213: -7055582414171234148
+    second: Player_Flame_Sheet_8
+  - first:
+      213: 7626816061583189817
+    second: Player_Flame_Sheet_9
+  - first:
+      213: 4177124532054474243
+    second: Player_Flame_Sheet_10
+  - first:
+      213: -1736464105961238243
+    second: Player_Flame_Sheet_11
+  - first:
+      213: -7052590100070653667
+    second: Player_Flame_Sheet_12
+  - first:
+      213: 416004179677034191
+    second: Player_Flame_Sheet_13
+  - first:
+      213: 2610963017085107636
+    second: Player_Flame_Sheet_14
+  - first:
+      213: 1540427216621182147
+    second: Player_Flame_Sheet_15
+  - first:
+      213: -3423788334764443971
+    second: Player_Flame_Sheet_16
+  - first:
+      213: 5165680022960137079
+    second: Player_Flame_Sheet_17
+  - first:
+      213: 67026118182395930
+    second: Player_Flame_Sheet_18
+  - first:
+      213: 6305887392929830335
+    second: Player_Flame_Sheet_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 191
+        width: 78
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8629342e193a3890800000000000000
+      internalID: -7477601429675759989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 191
+        width: 74
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f10bdbad80c1d7130800000000000000
+      internalID: 3566037304302481439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 191
+        width: 75
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8603b71c535ee210800000000000000
+      internalID: 1364119392139544205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 191
+        width: 76
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20c8cf572cb5235c0800000000000000
+      internalID: -4237223408640947198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 191
+        width: 78
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b93f22ad6532fb60800000000000000
+      internalID: 7778338251410979257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 191
+        width: 76
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c224d89c9f9d7b120800000000000000
+      internalID: 2429650190841233964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 191
+        width: 78
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab9995f390b0842c0800000000000000
+      internalID: -4447292497682916934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 191
+        width: 78
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 494e2ea19dfe405f0800000000000000
+      internalID: -791243918772345708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 95
+        width: 76
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c90a4d72d29851e90800000000000000
+      internalID: -7055582414171234148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 95
+        width: 73
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 937e8e5acc4e7d960800000000000000
+      internalID: 7626816061583189817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 95
+        width: 76
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30e3dab61a028f930800000000000000
+      internalID: 4177124532054474243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 95
+        width: 76
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d11d6f68817d6e7e0800000000000000
+      internalID: -1736464105961238243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 95
+        width: 71
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d112ad29baa202e90800000000000000
+      internalID: -7052590100070653667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 95
+        width: 75
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc63abae891f5c500800000000000000
+      internalID: 416004179677034191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_14
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 95
+        width: 77
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bd3a03d7010c3420800000000000000
+      internalID: 2610963017085107636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_15
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 95
+        width: 72
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cc9c095462b06510800000000000000
+      internalID: 1540427216621182147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_16
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 0
+        width: 86
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db63d3846a24c70d0800000000000000
+      internalID: -3423788334764443971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_17
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 4
+        width: 97
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 773eed7ac9e20b740800000000000000
+      internalID: 5165680022960137079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_18
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 7
+        width: 97
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a106fec36ef1ee000800000000000000
+      internalID: 67026118182395930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Flame_Sheet_19
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 0
+        width: 76
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb552318c23038750800000000000000
+      internalID: 6305887392929830335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Player_Flame_Sheet_0: -7477601429675759989
+      Player_Flame_Sheet_1: 3566037304302481439
+      Player_Flame_Sheet_10: 4177124532054474243
+      Player_Flame_Sheet_11: -1736464105961238243
+      Player_Flame_Sheet_12: -7052590100070653667
+      Player_Flame_Sheet_13: 416004179677034191
+      Player_Flame_Sheet_14: 2610963017085107636
+      Player_Flame_Sheet_15: 1540427216621182147
+      Player_Flame_Sheet_16: -3423788334764443971
+      Player_Flame_Sheet_17: 5165680022960137079
+      Player_Flame_Sheet_18: 67026118182395930
+      Player_Flame_Sheet_19: 6305887392929830335
+      Player_Flame_Sheet_2: 1364119392139544205
+      Player_Flame_Sheet_3: -4237223408640947198
+      Player_Flame_Sheet_4: 7778338251410979257
+      Player_Flame_Sheet_5: 2429650190841233964
+      Player_Flame_Sheet_6: -4447292497682916934
+      Player_Flame_Sheet_7: -791243918772345708
+      Player_Flame_Sheet_8: -7055582414171234148
+      Player_Flame_Sheet_9: 7626816061583189817
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
