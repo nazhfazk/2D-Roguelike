@@ -8,8 +8,7 @@ public class EnemyAttack : MonoBehaviour
         Idle,
         Telegraph,
         Attack,
-        Recovery,
-        Stopped
+        Recovery
     }
 
     [SerializeField] private EnemyHealth enemy;
@@ -42,14 +41,8 @@ public class EnemyAttack : MonoBehaviour
     // Resolve after player Updates so a lethal harpoon impact can stop a same-frame strike.
     private void LateUpdate()
     {
-        if (phase == Phase.Stopped)
-            return;
-
         if (!enemy.isActiveAndEnabled || enemy.IsDefeated || resources.IsDefeated)
-        {
-            StopCombat();
             return;
-        }
 
         switch (phase)
         {
@@ -162,12 +155,12 @@ public class EnemyAttack : MonoBehaviour
         unsafeLane = -unsafeLane;
     }
 
-    private void StopCombat()
+    public void StopCombat()
     {
-        phase = Phase.Stopped;
+        enabled = false;
         motion.ResetPose();
         ShowWarning(0);
-        phaseLabel.text = resources.IsDefeated ? "Defeat - diver down" : "Encounter cleared";
+        phaseLabel.text = "";
         resultLabel.text = "";
     }
 

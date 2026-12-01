@@ -53,7 +53,6 @@ public class PlayerCombat : MonoBehaviour
     {
         attack.performed += OnAttack;
         dodge.performed += OnDodge;
-        resources.Defeated += OnDefeated;
         attack.Enable();
         dodgeDirection.Enable();
         dodge.Enable();
@@ -63,7 +62,6 @@ public class PlayerCombat : MonoBehaviour
     {
         attack.performed -= OnAttack;
         dodge.performed -= OnDodge;
-        resources.Defeated -= OnDefeated;
         attack.Disable();
         dodge.Disable();
         dodgeDirection.Disable();
@@ -72,12 +70,8 @@ public class PlayerCombat : MonoBehaviour
         transform.localPosition = restPosition;
         if (dodgeCamera != null)
             dodgeCamera.localPosition = cameraRestPosition;
-    }
-
-    private void OnDefeated()
-    {
-        dodgeHint.text = "";
-        enabled = false;
+        if (dodgeHint != null)
+            dodgeHint.text = "";
     }
 
     private bool CanAct()

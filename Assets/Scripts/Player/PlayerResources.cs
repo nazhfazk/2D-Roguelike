@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,7 +18,6 @@ public class PlayerResources : MonoBehaviour
     public int Health { get; private set; }
     public float Stamina { get; private set; }
     public bool IsDefeated => Health == 0;
-    public event Action Defeated;
 
     private void Awake()
     {
@@ -31,18 +29,16 @@ public class PlayerResources : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
-        if (IsDefeated || damage <= 0)
+        if (!isActiveAndEnabled || IsDefeated || damage <= 0)
             return;
 
         Health = Mathf.Max(0, Health - damage);
         RefreshHealth();
-        if (IsDefeated)
-            Defeated?.Invoke();
     }
 
     public bool TrySpendStamina(int cost)
     {
-        if (IsDefeated || cost <= 0 || cost > Stamina)
+        if (!isActiveAndEnabled || IsDefeated || cost <= 0 || cost > Stamina)
             return false;
 
         Stamina -= cost;
