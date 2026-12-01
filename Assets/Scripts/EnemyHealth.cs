@@ -5,6 +5,7 @@ public class EnemyHealth : MonoBehaviour
 {
     [SerializeField, Min(1)] private int maxHealth = 100;
     [SerializeField] private SpriteRenderer body;
+    [SerializeField] private Animator spriteAnimator;
     [SerializeField] private RectTransform healthFill;
     [SerializeField] private Text healthLabel;
     [SerializeField, Min(0.01f)] private float flashDuration = 0.12f;
@@ -29,6 +30,9 @@ public class EnemyHealth : MonoBehaviour
             return;
 
         CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
+        if (IsDefeated && spriteAnimator != null)
+            spriteAnimator.enabled = false;
+
         UpdateHealthBar();
         body.color = hitColor;
         flashTimeLeft = flashDuration;

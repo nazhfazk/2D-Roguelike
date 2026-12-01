@@ -1,0 +1,38 @@
+{
+  "Abyssal_Anchor_Leviathan": {
+    "Idle": {
+      "east": 9,
+      "north": 9,
+      "north-east": 9,
+      "north-west": 9,
+      "south": 9,
+      "south-east": 9,
+      "south-west": 9,
+      "west": 9
+    }
+  },
+  "Drowned_Leviathanbeard_High_Admiral": {
+    "Idle": {
+      "east": 8,
+      "north": 8,
+      "north-east": 8,
+      "north-west": 8,
+      "south": 8,
+      "south-east": 8,
+      "south-west": 8,
+      "west": 8
+    }
+  },
+  "Abyssal_Sharkfang_Raider": {
+    "Idle": {
+      "east": 9,
+      "north": 9,
+      "north-east": 9,
+      "north-west": 9,
+      "south": 9,
+      "south-east": 9,
+      "south-west": 9,
+      "west": 9
+    }
+  }
+}
