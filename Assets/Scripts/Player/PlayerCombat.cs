@@ -12,42 +12,76 @@ public class PlayerCombat : MonoBehaviour
 
     [SerializeField] private InputActionAsset controls;
     [SerializeField] private EnemyHealth enemy;
+    [SerializeField] private PlayerResources resources;
+    [SerializeField] private UnityEngine.UI.Text dodgeHint;
     [SerializeField, Min(1)] private int damage = 20;
     [SerializeField, Min(0.01f)] private float windUp = 0.12f;
     [SerializeField, Min(0.01f)] private float recovery = 0.25f;
     [SerializeField, Min(0f)] private float attackInterval = 0.6f;
     [SerializeField] private Vector3 thrustOffset = new Vector3(-1.45f, 0.85f, 0f);
+    [SerializeField, Min(0.01f)] private float dodgeWindow = 0.4f;
+    [SerializeField, Min(1)] private int dodgeCost = 25;
+    [SerializeField, Min(0f)] private float dodgeDistance = 1.2f;
 
     private InputAction attack;
+    private InputAction dodge;
+    private InputAction dodgeDirection;
     private AttackPhase phase;
     private Vector3 restPosition;
     private float phaseStart;
     private float nextAttackTime;
+    private int dodgeLane;
+
+    public float LastDodgeStart { get; private set; } = float.NegativeInfinity;
+    public float DodgeEnd => LastDodgeStart + dodgeWindow;
+    public int DefensiveLane => Time.time < DodgeEnd ? dodgeLane : 0;
 
     private void Awake()
     {
         restPosition = transform.localPosition;
         attack = controls.FindAction("Gameplay/Attack", throwIfNotFound: true);
+        dodge = controls.FindAction("Gameplay/Dodge", throwIfNotFound: true);
+        dodgeDirection = controls.FindAction("Gameplay/Dodge Direction", throwIfNotFound: true);
     }
 
     private void OnEnable()
     {
         attack.performed += OnAttack;
+        dodge.performed += OnDodge;
+        resources.Defeated += OnDefeated;
         attack.Enable();
+        dodgeDirection.Enable();
+        dodge.Enable();
     }
 
     private void OnDisable()
     {
         attack.performed -= OnAttack;
+        dodge.performed -= OnDodge;
+        resources.Defeated -= OnDefeated;
         attack.Disable();
+        dodge.Disable();
+        dodgeDirection.Disable();
         phase = AttackPhase.Ready;
+        dodgeLane = 0;
         transform.localPosition = restPosition;
+    }
+
+    private void OnDefeated()
+    {
+        dodgeHint.text = "";
+        enabled = false;
+    }
+
+    private bool CanAct()
+    {
+        return phase == AttackPhase.Ready && dodgeLane == 0 && !resources.IsDefeated &&
+            enemy.isActiveAndEnabled && !enemy.IsDefeated;
     }
 
     private void OnAttack(InputAction.CallbackContext context)
     {
-        if (phase != AttackPhase.Ready || Time.time < nextAttackTime ||
-            !enemy.isActiveAndEnabled || enemy.IsDefeated)
+        if (!CanAct() || Time.time < nextAttackTime)
             return;
 
         phase = AttackPhase.WindUp;
@@ -55,8 +89,45 @@ public class PlayerCombat : MonoBehaviour
         nextAttackTime = phaseStart + attackInterval;
     }
 
+    private void OnDodge(InputAction.CallbackContext context)
+    {
+        if (!CanAct())
+            return;
+
+        float direction = dodgeDirection.ReadValue<float>();
+        if (Mathf.Approximately(direction, 0f))
+        {
+            dodgeHint.text = "Hold A or D, then press Space";
+            return;
+        }
+
+        if (!resources.TrySpendStamina(dodgeCost))
+        {
+            dodgeHint.text = "Not enough Stamina to dodge";
+            return;
+        }
+
+        dodgeHint.text = direction < 0f ? "Dodging left" : "Dodging right";
+        dodgeLane = direction < 0f ? -1 : 1;
+        LastDodgeStart = Time.time;
+    }
+
     private void Update()
     {
+        if (dodgeLane != 0)
+        {
+            float progress = Mathf.Clamp01((Time.time - LastDodgeStart) / dodgeWindow);
+            transform.localPosition = restPosition + Vector3.right *
+                (dodgeLane * dodgeDistance * Mathf.Sin(progress * Mathf.PI));
+            if (progress >= 1f)
+            {
+                dodgeLane = 0;
+                transform.localPosition = restPosition;
+                dodgeHint.text = "";
+            }
+            return;
+        }
+
         float elapsed = Time.time - phaseStart;
         if (phase == AttackPhase.WindUp)
         {
