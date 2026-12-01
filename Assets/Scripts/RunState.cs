@@ -2,6 +2,8 @@ using System;
 
 public sealed class RunState
 {
+    private int lastCompletedEncounter;
+
     public RunState(int seed, int maxHealth, int maxStamina, int maxAir, int startingAir)
     {
         Seed = seed;
@@ -20,7 +22,36 @@ public sealed class RunState
     public int MaxStamina { get; }
     public float Stamina { get; private set; }
     public int MaxAir { get; }
-    public int Air { get; }
+    public int Air { get; private set; }
+    public bool IsDrowning => Air == 0;
+
+    internal void ConsumeAir(int amount)
+    {
+        if (amount > 0)
+            Air = Math.Max(0, Air - amount);
+    }
+
+    internal void RecoverAir(int amount)
+    {
+        if (amount > 0)
+            Air += Math.Min(amount, MaxAir - Air);
+    }
+
+    internal void RecoverHealth(int amount)
+    {
+        if (amount > 0 && Health > 0)
+            Health += Math.Min(amount, MaxHealth - Health);
+    }
+
+    // Completion IDs increase within a run, including encounters that incur no penalty.
+    internal bool TryMarkEncounterCompleted(int encounterId)
+    {
+        if (encounterId <= lastCompletedEncounter)
+            return false;
+
+        lastCompletedEncounter = encounterId;
+        return true;
+    }
 
     internal void TakeDamage(int damage)
     {

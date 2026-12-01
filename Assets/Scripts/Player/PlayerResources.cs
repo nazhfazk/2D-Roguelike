@@ -11,24 +11,67 @@ public class PlayerResources : MonoBehaviour
     [SerializeField] private RectTransform staminaFill;
     [SerializeField] private Text airLabel;
     [SerializeField] private RectTransform airFill;
+    [SerializeField] private Color drowningColor = new Color(1f, 0.56f, 0.36f);
 
     private RunState run;
+    private Color normalAirLabelColor;
     private float regenerateAt;
     private int displayedStamina = -1;
 
     public int Health => run.Health;
     public float Stamina => run.Stamina;
     public bool IsDefeated => Health == 0;
+    public bool IsDrowning => run.IsDrowning;
 
     internal void Initialize(RunState state)
     {
+        if (run == null)
+            normalAirLabelColor = airLabel.color;
+
         run = state;
         regenerateAt = 0f;
         displayedStamina = -1;
         RefreshHealth();
         RefreshStamina();
-        airFill.anchorMax = new Vector2((float)run.Air / run.MaxAir, 1f);
-        airLabel.text = $"Air  {run.Air} / {run.MaxAir}";
+        RefreshAir();
+    }
+
+    public void ConsumeAir(int amount)
+    {
+        if (!isActiveAndEnabled || IsDefeated || amount <= 0)
+            return;
+
+        run.ConsumeAir(amount);
+        RefreshAir();
+    }
+
+    public void RecoverAir(int amount)
+    {
+        if (!isActiveAndEnabled || IsDefeated || amount <= 0)
+            return;
+
+        run.RecoverAir(amount);
+        RefreshAir();
+    }
+
+    public void RecoverHealth(int amount)
+    {
+        if (!isActiveAndEnabled || IsDefeated || amount <= 0)
+            return;
+
+        run.RecoverHealth(amount);
+        RefreshHealth();
+    }
+
+    internal bool ApplyEncounterCompletion(int encounterId, int drowningDamage)
+    {
+        if (!isActiveAndEnabled || IsDefeated || !run.TryMarkEncounterCompleted(encounterId))
+            return false;
+
+        if (IsDrowning)
+            TakeDamage(drowningDamage);
+
+        return true;
     }
 
     public void TakeDamage(int damage)
@@ -64,6 +107,13 @@ public class PlayerResources : MonoBehaviour
     {
         healthFill.anchorMax = new Vector2((float)Health / run.MaxHealth, 1f);
         healthLabel.text = $"HP  {Health} / {run.MaxHealth}";
+    }
+
+    private void RefreshAir()
+    {
+        airFill.anchorMax = new Vector2((float)run.Air / run.MaxAir, 1f);
+        airLabel.text = IsDrowning ? $"Air  0 / {run.MaxAir}  Drowning" : $"Air  {run.Air} / {run.MaxAir}";
+        airLabel.color = IsDrowning ? drowningColor : normalAirLabelColor;
     }
 
     private void RefreshStamina()
