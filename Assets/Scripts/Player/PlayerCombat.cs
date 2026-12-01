@@ -22,23 +22,28 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField, Min(0.01f)] private float dodgeWindow = 0.4f;
     [SerializeField, Min(1)] private int dodgeCost = 25;
     [SerializeField, Min(0f)] private float dodgeDistance = 1.2f;
+    [SerializeField] private Transform dodgeCamera;
+    [SerializeField, Min(0f)] private float cameraDodgeDistance = 0.32f;
 
     private InputAction attack;
     private InputAction dodge;
     private InputAction dodgeDirection;
     private AttackPhase phase;
     private Vector3 restPosition;
+    private Vector3 cameraRestPosition;
     private float phaseStart;
     private float nextAttackTime;
     private int dodgeLane;
 
     public float LastDodgeStart { get; private set; } = float.NegativeInfinity;
+    public float DodgeWindow => dodgeWindow;
     public float DodgeEnd => LastDodgeStart + dodgeWindow;
     public int DefensiveLane => Time.time < DodgeEnd ? dodgeLane : 0;
 
     private void Awake()
     {
         restPosition = transform.localPosition;
+        cameraRestPosition = dodgeCamera.localPosition;
         attack = controls.FindAction("Gameplay/Attack", throwIfNotFound: true);
         dodge = controls.FindAction("Gameplay/Dodge", throwIfNotFound: true);
         dodgeDirection = controls.FindAction("Gameplay/Dodge Direction", throwIfNotFound: true);
@@ -65,6 +70,8 @@ public class PlayerCombat : MonoBehaviour
         phase = AttackPhase.Ready;
         dodgeLane = 0;
         transform.localPosition = restPosition;
+        if (dodgeCamera != null)
+            dodgeCamera.localPosition = cameraRestPosition;
     }
 
     private void OnDefeated()
@@ -117,12 +124,14 @@ public class PlayerCombat : MonoBehaviour
         if (dodgeLane != 0)
         {
             float progress = Mathf.Clamp01((Time.time - LastDodgeStart) / dodgeWindow);
-            transform.localPosition = restPosition + Vector3.right *
-                (dodgeLane * dodgeDistance * Mathf.Sin(progress * Mathf.PI));
+            Vector3 direction = Vector3.right * (dodgeLane * Mathf.Sin(progress * Mathf.PI));
+            transform.localPosition = restPosition + direction * dodgeDistance;
+            dodgeCamera.localPosition = cameraRestPosition + direction * cameraDodgeDistance;
             if (progress >= 1f)
             {
                 dodgeLane = 0;
                 transform.localPosition = restPosition;
+                dodgeCamera.localPosition = cameraRestPosition;
                 dodgeHint.text = "";
             }
             return;

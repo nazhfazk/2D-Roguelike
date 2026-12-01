@@ -15,6 +15,7 @@ public class EnemyAttack : MonoBehaviour
     [SerializeField] private EnemyHealth enemy;
     [SerializeField] private PlayerCombat player;
     [SerializeField] private PlayerResources resources;
+    [SerializeField] private EnemyMotion motion;
     [SerializeField, Min(1)] private int damage = 20;
     [SerializeField, Min(0.01f)] private float idleDuration = 1.5f;
     [SerializeField, Min(0.01f)] private float telegraphDuration = 1f;
@@ -23,8 +24,10 @@ public class EnemyAttack : MonoBehaviour
     [SerializeField] private GameObject rightWarning;
     [SerializeField] private Text phaseLabel;
     [SerializeField] private Text resultLabel;
+    [SerializeField, Min(1f)] private float finalWarningScale = 1.28f;
 
     private Phase phase;
+    private float idleStart;
     private float deadline;
     private float telegraphStart;
     private float impactTime;
@@ -50,15 +53,22 @@ public class EnemyAttack : MonoBehaviour
 
         switch (phase)
         {
-            case Phase.Idle when Time.time >= deadline:
-                BeginTelegraph();
+            case Phase.Idle:
+                if (Time.time >= deadline)
+                    BeginTelegraph();
+                else
+                    motion.Breathe(Time.time - idleStart);
                 break;
-            case Phase.Telegraph when Time.time >= deadline:
-                ResolveAttack();
+            case Phase.Telegraph:
+                if (Time.time >= deadline)
+                    ResolveAttack();
+                else
+                    PresentTelegraph();
                 break;
             case Phase.Attack:
                 phase = Phase.Recovery;
                 phaseLabel.text = "Recovery - counterattack now";
+                PresentRecovery();
                 break;
             case Phase.Recovery:
                 if (watchForLateDodge && player.LastDodgeStart > impactTime)
@@ -69,6 +79,8 @@ public class EnemyAttack : MonoBehaviour
 
                 if (Time.time >= deadline)
                     EnterIdle();
+                else
+                    PresentRecovery();
                 break;
         }
     }
@@ -76,7 +88,9 @@ public class EnemyAttack : MonoBehaviour
     private void EnterIdle()
     {
         phase = Phase.Idle;
-        deadline = Time.time + idleDuration;
+        idleStart = Time.time;
+        deadline = idleStart + idleDuration;
+        motion.ResetPose();
         phaseLabel.text = "";
         resultLabel.text = "";
         ShowWarning(0);
@@ -91,6 +105,31 @@ public class EnemyAttack : MonoBehaviour
         phaseLabel.text = unsafeLane < 0
             ? "Left sweep incoming - dodge right"
             : "Right sweep incoming - dodge left";
+        PresentTelegraph();
+    }
+
+    private void PresentTelegraph()
+    {
+        float remaining = deadline - Time.time;
+        float finalDuration = Mathf.Min(player.DodgeWindow, telegraphDuration);
+        if (remaining > finalDuration)
+        {
+            float preparationDuration = telegraphDuration - finalDuration;
+            motion.Prepare(unsafeLane, Mathf.Clamp01((Time.time - telegraphStart) / preparationDuration));
+        }
+        else
+        {
+            float progress = Mathf.Clamp01(1f - remaining / finalDuration);
+            motion.WindUp(unsafeLane, progress);
+            GameObject warning = unsafeLane < 0 ? leftWarning : rightWarning;
+            warning.transform.localScale = Vector3.one * Mathf.Lerp(finalWarningScale, 1f, progress);
+        }
+    }
+
+    private void PresentRecovery()
+    {
+        // The next sweep's lane is already queued, so recover from the opposite side.
+        motion.Recover(-unsafeLane, Mathf.Clamp01((Time.time - impactTime) / recoveryDuration));
     }
 
     private void ResolveAttack()
@@ -98,6 +137,7 @@ public class EnemyAttack : MonoBehaviour
         phase = Phase.Attack;
         impactTime = Time.time;
         deadline = impactTime + recoveryDuration;
+        motion.Impact(unsafeLane);
         ShowWarning(0);
         phaseLabel.text = "Strike";
 
@@ -118,8 +158,6 @@ public class EnemyAttack : MonoBehaviour
                 resultLabel.text = "Hit - stayed in the center";
 
             resources.TakeDamage(damage);
-            if (resources.IsDefeated)
-                StopCombat();
         }
         unsafeLane = -unsafeLane;
     }
@@ -127,6 +165,7 @@ public class EnemyAttack : MonoBehaviour
     private void StopCombat()
     {
         phase = Phase.Stopped;
+        motion.ResetPose();
         ShowWarning(0);
         phaseLabel.text = resources.IsDefeated ? "Defeat - diver down" : "Encounter cleared";
         resultLabel.text = "";
@@ -134,6 +173,8 @@ public class EnemyAttack : MonoBehaviour
 
     private void ShowWarning(int lane)
     {
+        leftWarning.transform.localScale = Vector3.one;
+        rightWarning.transform.localScale = Vector3.one;
         leftWarning.SetActive(lane < 0);
         rightWarning.SetActive(lane > 0);
     }
