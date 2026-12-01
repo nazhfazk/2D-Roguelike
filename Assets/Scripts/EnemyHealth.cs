@@ -1,0 +1,62 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+public class EnemyHealth : MonoBehaviour
+{
+    [SerializeField, Min(1)] private int maxHealth = 100;
+    [SerializeField] private SpriteRenderer body;
+    [SerializeField] private RectTransform healthFill;
+    [SerializeField] private Text healthLabel;
+    [SerializeField, Min(0.01f)] private float flashDuration = 0.12f;
+    [SerializeField] private Color hitColor = new Color(1f, 0.35f, 0.24f);
+
+    private Color normalColor;
+    private float flashTimeLeft;
+
+    public int CurrentHealth { get; private set; }
+    public bool IsDefeated => CurrentHealth == 0;
+
+    private void Awake()
+    {
+        CurrentHealth = maxHealth;
+        normalColor = body.color;
+        UpdateHealthBar();
+    }
+
+    public void TakeDamage(int damage)
+    {
+        if (!isActiveAndEnabled || IsDefeated || damage <= 0)
+            return;
+
+        CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
+        UpdateHealthBar();
+        body.color = hitColor;
+        flashTimeLeft = flashDuration;
+    }
+
+    private void Update()
+    {
+        if (flashTimeLeft <= 0f)
+            return;
+
+        flashTimeLeft -= Time.deltaTime;
+        if (flashTimeLeft > 0f)
+            return;
+
+        body.color = normalColor;
+        if (IsDefeated)
+        {
+            body.transform.localPosition += Vector3.down * 0.55f;
+            body.transform.localRotation *= Quaternion.Euler(0f, 0f, -70f);
+            body.color = new Color(normalColor.r, normalColor.g, normalColor.b, 0.35f);
+        }
+    }
+
+    private void UpdateHealthBar()
+    {
+        healthFill.anchorMax = new Vector2((float)CurrentHealth / maxHealth, 1f);
+        healthLabel.text = IsDefeated
+            ? "Drowned Drifter defeated"
+            : $"Drowned Drifter  {CurrentHealth} / {maxHealth}";
+    }
+}
