@@ -149,6 +149,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerResources: {fileID: 284738318}
+  routeCatalog:
+  - {fileID: 11400000, guid: a346550193c5d83499181781e8653330, type: 2}
+  - {fileID: 11400000, guid: f878f1249f4a7c345a3a972bf2a839e7, type: 2}
+  - {fileID: 11400000, guid: 31ff70446ed8a464cb84da388041bf92, type: 2}
+  - {fileID: 11400000, guid: 98eefcec094f71e449ed761c948bce9f, type: 2}
+  - {fileID: 11400000, guid: ecc0d470cf3ea114588a66e14c935139, type: 2}
+  - {fileID: 11400000, guid: 5b07608ec02711b4b8455e1a338a9575, type: 2}
+  - {fileID: 11400000, guid: 867f1bff08ea5c44182f99aa27925baf, type: 2}
   useFixedSeed: 0
   fixedSeed: 12345
   maxHealth: 100

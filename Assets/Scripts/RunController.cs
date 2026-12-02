@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using UnityEngine;
 
 public class RunController : MonoBehaviour
@@ -15,6 +16,7 @@ public class RunController : MonoBehaviour
     private const int FinalTestEncounter = 2;
 
     [SerializeField] private PlayerResources playerResources;
+    [SerializeField] private EncounterDefinition[] routeCatalog;
     [SerializeField] private bool useFixedSeed;
     [SerializeField] private int fixedSeed = 12345;
     [SerializeField, Min(1)] private int maxHealth = 100;
@@ -27,6 +29,7 @@ public class RunController : MonoBehaviour
     [SerializeField, Min(0)] private int drowningDamage = 15;
 
     public RunState State { get; private set; }
+    public ExpeditionRoute Route { get; private set; }
     public RunPhase Phase { get; private set; }
 
     private void Awake()
@@ -34,6 +37,14 @@ public class RunController : MonoBehaviour
         int seed = useFixedSeed ? fixedSeed : Guid.NewGuid().GetHashCode();
         State = new RunState(seed, maxHealth, maxStamina, maxAir, startingAir);
         playerResources.Initialize(State);
+        try
+        {
+            Route = RouteGenerator.Generate(State.Seed, routeCatalog);
+        }
+        catch (ArgumentException exception)
+        {
+            Debug.LogError($"Cannot generate expedition route: {exception.Message}", this);
+        }
     }
 
     public void ConsumeTravelAir(bool risky)
@@ -92,6 +103,32 @@ public class RunController : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+    [ContextMenu("Development/Log Generated Route")]
+    private void LogGeneratedRoute()
+    {
+        if (Route == null)
+            return;
+
+        var report = new StringBuilder($"Seed {Route.Seed} | Route generator v{Route.GeneratorVersion}");
+        foreach (var stage in Route.Stages)
+        {
+            report.AppendLine().Append($"Stage {stage.Index}:");
+            foreach (var option in stage.Options)
+            {
+                var definition = option.Definition;
+                int airCost = option.Cost == TravelCost.None ? 0 :
+                    option.Cost == TravelCost.Risky ? riskyTravelCost : standardTravelCost;
+                report.AppendLine().Append($"  {definition.DisplayName} [{definition.Id}, {definition.Type}] " +
+                    $"— {option.Cost} ({airCost} Air)");
+                if (definition.Type == EncounterType.Supply)
+                    report.Append($"; Air recovery opportunity (+{supplyAirRecovery} planned)");
+                if (!string.IsNullOrWhiteSpace(definition.Description))
+                    report.Append($" — {definition.Description}");
+            }
+        }
+        Debug.Log(report.ToString(), this);
+    }
+
     [ContextMenu("Development/Consume Standard Travel Air")]
     private void DebugConsumeStandardAir()
     {
