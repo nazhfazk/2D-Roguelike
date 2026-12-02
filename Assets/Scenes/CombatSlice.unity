@@ -157,8 +157,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ecc0d470cf3ea114588a66e14c935139, type: 2}
   - {fileID: 11400000, guid: 5b07608ec02711b4b8455e1a338a9575, type: 2}
   - {fileID: 11400000, guid: 867f1bff08ea5c44182f99aa27925baf, type: 2}
-  useFixedSeed: 1
-  fixedSeed: -17
+  useFixedSeed: 0
+  fixedSeed: 12345
   maxHealth: 100
   maxStamina: 100
   maxAir: 100
