@@ -639,6 +639,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1985581638}
   - {fileID: 1704981858}
   - {fileID: 812190564}
   - {fileID: 746392375}
@@ -2050,6 +2051,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 847490124}
   m_CullTransparentMesh: 1
+--- !u!4 &858018281 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 584638326833610515, guid: 2cefec4c78e4c2447b05fdb1975c0ac8, type: 3}
+  m_PrefabInstance: {fileID: 1666315167}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &893032369
 GameObject:
   m_ObjectHideFlags: 0
@@ -2384,6 +2390,7 @@ GameObject:
   m_Component:
   - component: {fileID: 956199768}
   - component: {fileID: 956199767}
+  - component: {fileID: 956199769}
   m_Layer: 0
   m_Name: Encounter
   m_TagString: Untagged
@@ -2417,6 +2424,8 @@ MonoBehaviour:
   stageLabel: {fileID: 1549736641}
   eventSystem: {fileID: 904934839}
   routeSelection: {fileID: 674327601}
+  corridorTraversal: {fileID: 956199769}
+  combatAndSupplyPlate: {fileID: 1109782234641125865, guid: be3d0a0e993ed9f4781aa54d546c05c2, type: 3}
 --- !u!4 &956199768
 Transform:
   m_ObjectHideFlags: 0
@@ -2432,6 +2441,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &956199769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956199766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b78d3e8065c97414ba6f15e132cfb827, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  corridor: {fileID: 858018281}
+  distantWall: {fileID: 1032688713}
+  alternateWall: {fileID: 0}
+  siltVeil: {fileID: 1985581639}
+  sandboxKeyboardTest: 0
+  stepDuration: 1.2
+  approachScale: 1.85
+  revealFraction: 0.28
+  veilStart: 0.66
 --- !u!1 &985950100
 GameObject:
   m_ObjectHideFlags: 0
@@ -2527,6 +2557,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 985950100}
   m_CullTransparentMesh: 1
+--- !u!212 &1032688713 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 2266955622595398647, guid: 2cefec4c78e4c2447b05fdb1975c0ac8, type: 3}
+  m_PrefabInstance: {fileID: 1666315167}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1069547163
 GameObject:
   m_ObjectHideFlags: 0
@@ -4297,6 +4332,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1919525586}
+  m_CullTransparentMesh: 1
+--- !u!1 &1985581637
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1985581638}
+  - component: {fileID: 1985581640}
+  - component: {fileID: 1985581639}
+  m_Layer: 0
+  m_Name: Traversal Silt Veil
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1985581638
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1985581637}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 243499970}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1985581639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1985581637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.08235294, g: 0.21568628, b: 0.22745098, a: 0}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1985581640
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1985581637}
   m_CullTransparentMesh: 1
 --- !u!1 &2057757632
 GameObject:

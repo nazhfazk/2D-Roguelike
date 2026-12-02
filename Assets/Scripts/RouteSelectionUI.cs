@@ -21,10 +21,18 @@ public sealed class RouteSelectionUI : MonoBehaviour
     private int selectedIndex;
     private int openedFrame;
     private bool hasChoice;
+    private bool previousNavigationEvents;
 
-    internal void Show(RunController run, Action<int> confirm)
+    internal bool TryShow(RunController run, Action<int> confirm)
     {
         var options = run.NextOptions;
+        if (options.Count is < 1 or > 2)
+        {
+            Hide();
+            Debug.LogError($"Route selection expected one or two destinations, but received {options.Count}.", this);
+            return false;
+        }
+
         hasChoice = options.Count == 2;
         confirmSelection = confirm;
         openedFrame = Time.frameCount;
@@ -41,17 +49,22 @@ public sealed class RouteSelectionUI : MonoBehaviour
         Select(hasChoice ? -1 : 0);
         eventSystem.SetSelectedGameObject(null);
         gameObject.SetActive(true);
+        return true;
     }
 
     internal void Hide()
     {
         confirmSelection = null;
-        eventSystem.SetSelectedGameObject(null);
+        if (gameObject.activeSelf)
+            eventSystem.SetSelectedGameObject(null);
         gameObject.SetActive(false);
     }
 
     private void OnEnable()
     {
+        previousNavigationEvents = eventSystem.sendNavigationEvents;
+        // This panel owns keyboard confirmation. Pointer events still use the EventSystem.
+        eventSystem.sendNavigationEvents = false;
         leftButton.onClick.AddListener(SelectLeft);
         rightButton.onClick.AddListener(SelectRight);
         confirmButton.onClick.AddListener(Confirm);
@@ -59,6 +72,8 @@ public sealed class RouteSelectionUI : MonoBehaviour
 
     private void OnDisable()
     {
+        if (eventSystem != null)
+            eventSystem.sendNavigationEvents = previousNavigationEvents;
         leftButton.onClick.RemoveListener(SelectLeft);
         rightButton.onClick.RemoveListener(SelectRight);
         confirmButton.onClick.RemoveListener(Confirm);

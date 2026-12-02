@@ -227,6 +227,7 @@ MonoBehaviour:
   distantWall: {fileID: 1208243279}
   alternateWall: {fileID: 1109782234641125865, guid: be3d0a0e993ed9f4781aa54d546c05c2, type: 3}
   siltVeil: {fileID: 534625659}
+  sandboxKeyboardTest: 1
   stepDuration: 1.2
   approachScale: 1.85
   revealFraction: 0.28
