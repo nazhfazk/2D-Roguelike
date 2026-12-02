@@ -3,6 +3,17 @@ using UnityEngine;
 
 public class RunController : MonoBehaviour
 {
+    public enum RunPhase
+    {
+        Active,
+        EncounterCleared,
+        Preparing,
+        SequenceComplete,
+        Defeat
+    }
+
+    private const int FinalTestEncounter = 2;
+
     [SerializeField] private PlayerResources playerResources;
     [SerializeField] private bool useFixedSeed;
     [SerializeField] private int fixedSeed = 12345;
@@ -16,6 +27,7 @@ public class RunController : MonoBehaviour
     [SerializeField, Min(0)] private int drowningDamage = 15;
 
     public RunState State { get; private set; }
+    public RunPhase Phase { get; private set; }
 
     private void Awake()
     {
@@ -37,7 +49,46 @@ public class RunController : MonoBehaviour
     // Call after encounter resource effects. True means this completion was accepted.
     public bool CompleteEncounter(int encounterId)
     {
-        return playerResources.ApplyEncounterCompletion(encounterId, drowningDamage);
+        if (Phase != RunPhase.Active || playerResources.IsCombatActive || encounterId != State.StageIndex ||
+            !playerResources.ApplyEncounterCompletion(encounterId, drowningDamage))
+            return false;
+
+        if (playerResources.IsDefeated)
+            EndRun(RunPhase.Defeat);
+        else if (encounterId == FinalTestEncounter)
+            EndRun(RunPhase.SequenceComplete);
+        else
+            Phase = RunPhase.EncounterCleared;
+
+        return true;
+    }
+
+    internal void MarkDefeated()
+    {
+        EndRun(RunPhase.Defeat);
+    }
+
+    internal bool TryAdvanceEncounter()
+    {
+        if (Phase != RunPhase.EncounterCleared)
+            return false;
+
+        Phase = RunPhase.Preparing;
+        ConsumeTravelAir(false);
+        State.AdvanceStage();
+        return true;
+    }
+
+    internal void BeginPreparedEncounter()
+    {
+        playerResources.SetCombatActive(true);
+        Phase = RunPhase.Active;
+    }
+
+    private void EndRun(RunPhase outcome)
+    {
+        Phase = outcome;
+        playerResources.enabled = false;
     }
 
 #if UNITY_EDITOR
@@ -69,12 +120,6 @@ public class RunController : MonoBehaviour
             playerResources.RecoverHealth(25);
     }
 
-    [ContextMenu("Development/Complete Test Encounter 1")]
-    private void DebugCompleteEncounter()
-    {
-        if (Application.isPlaying)
-            CompleteEncounter(1);
-    }
 #endif
 
     [ContextMenu("Log Active Run Seed")]

@@ -65,8 +65,16 @@ public class PlayerCombat : MonoBehaviour
         attack.Disable();
         dodge.Disable();
         dodgeDirection.Disable();
+        ResetForEncounter();
+    }
+
+    internal void ResetForEncounter()
+    {
         phase = AttackPhase.Ready;
+        phaseStart = 0f;
+        nextAttackTime = 0f;
         dodgeLane = 0;
+        LastDodgeStart = float.NegativeInfinity;
         transform.localPosition = restPosition;
         if (dodgeCamera != null)
             dodgeCamera.localPosition = cameraRestPosition;

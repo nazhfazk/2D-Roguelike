@@ -16,7 +16,7 @@ public sealed class RunState
     }
 
     public int Seed { get; }
-    public int StageIndex { get; } = 1;
+    public int StageIndex { get; private set; } = 1;
     public int MaxHealth { get; }
     public int Health { get; private set; }
     public int MaxStamina { get; }
@@ -24,6 +24,11 @@ public sealed class RunState
     public int MaxAir { get; }
     public int Air { get; private set; }
     public bool IsDrowning => Air == 0;
+
+    internal void AdvanceStage()
+    {
+        StageIndex++;
+    }
 
     internal void ConsumeAir(int amount)
     {

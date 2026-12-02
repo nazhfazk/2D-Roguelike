@@ -16,12 +16,14 @@ public class PlayerResources : MonoBehaviour
     private RunState run;
     private Color normalAirLabelColor;
     private float regenerateAt;
+    private bool combatActive;
     private int displayedStamina = -1;
 
     public int Health => run.Health;
     public float Stamina => run.Stamina;
     public bool IsDefeated => Health == 0;
     public bool IsDrowning => run.IsDrowning;
+    internal bool IsCombatActive => combatActive;
 
     internal void Initialize(RunState state)
     {
@@ -30,10 +32,18 @@ public class PlayerResources : MonoBehaviour
 
         run = state;
         regenerateAt = 0f;
+        combatActive = true;
         displayedStamina = -1;
         RefreshHealth();
         RefreshStamina();
         RefreshAir();
+    }
+
+    internal void SetCombatActive(bool active)
+    {
+        combatActive = active;
+        if (active)
+            regenerateAt = Time.time + regenerationDelay;
     }
 
     public void ConsumeAir(int amount)
@@ -85,7 +95,7 @@ public class PlayerResources : MonoBehaviour
 
     public bool TrySpendStamina(int cost)
     {
-        if (!isActiveAndEnabled || IsDefeated || !run.TrySpendStamina(cost))
+        if (!isActiveAndEnabled || !combatActive || IsDefeated || !run.TrySpendStamina(cost))
             return false;
 
         regenerateAt = Time.time + regenerationDelay;
@@ -95,7 +105,7 @@ public class PlayerResources : MonoBehaviour
 
     private void Update()
     {
-        if (IsDefeated || Stamina >= run.MaxStamina || Time.time <= regenerateAt)
+        if (!combatActive || IsDefeated || Stamina >= run.MaxStamina || Time.time <= regenerateAt)
             return;
 
         float elapsed = Mathf.Min(Time.deltaTime, Time.time - regenerateAt);

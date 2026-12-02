@@ -12,6 +12,8 @@ public class EnemyHealth : MonoBehaviour
     [SerializeField] private Color hitColor = new Color(1f, 0.35f, 0.24f);
 
     private Color normalColor;
+    private Vector3 restPosition;
+    private Quaternion restRotation;
     private float flashTimeLeft;
 
     public int CurrentHealth { get; private set; }
@@ -21,6 +23,25 @@ public class EnemyHealth : MonoBehaviour
     {
         CurrentHealth = maxHealth;
         normalColor = body.color;
+        restPosition = body.transform.localPosition;
+        restRotation = body.transform.localRotation;
+        UpdateHealthBar();
+    }
+
+    internal void ResetForEncounter()
+    {
+        CurrentHealth = maxHealth;
+        flashTimeLeft = 0f;
+        body.transform.SetLocalPositionAndRotation(restPosition, restRotation);
+        body.color = normalColor;
+
+        if (spriteAnimator != null)
+        {
+            spriteAnimator.enabled = true;
+            spriteAnimator.Rebind();
+            spriteAnimator.Update(0f);
+        }
+
         UpdateHealthBar();
     }
 

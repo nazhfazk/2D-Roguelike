@@ -35,6 +35,15 @@ public class EnemyAttack : MonoBehaviour
 
     private void Start()
     {
+        PrepareEncounter();
+    }
+
+    internal void PrepareEncounter()
+    {
+        unsafeLane = -1;
+        watchForLateDodge = false;
+        telegraphStart = 0f;
+        impactTime = 0f;
         EnterIdle();
     }
 
