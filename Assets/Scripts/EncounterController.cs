@@ -22,14 +22,18 @@ public class EncounterController : MonoBehaviour
     [SerializeField] private RouteSelectionUI routeSelection;
     [SerializeField] private CorridorTraversal corridorTraversal;
     [SerializeField] private Sprite combatAndSupplyPlate;
+    [SerializeField] private GameObject corridorView;
+    [SerializeField] private JunctionPresentation junction;
 
     private bool awaitingTraversal;
+    private bool combatVisualPrepared;
     private int arrivalFrame = -1;
 
     private void Awake()
     {
         outcomePanel.SetActive(false);
         routeSelection.Hide();
+        ShowCorridor();
     }
 
     private void Start()
@@ -49,6 +53,8 @@ public class EncounterController : MonoBehaviour
     private void OnEnable()
     {
         retryButton.onClick.AddListener(OnOutcomeAction);
+        if (runController.Phase == RunController.RunPhase.AwaitingRouteSelection)
+            ShowOutcome();
     }
 
     private void OnDisable()
@@ -61,6 +67,12 @@ public class EncounterController : MonoBehaviour
             arrivalFrame = Time.frameCount + 1;
             if (corridorTraversal != null)
                 corridorTraversal.CancelTraversal();
+            RestoreAcceptedDestination();
+        }
+        else if (routeSelection != null && routeSelection.gameObject.activeSelf)
+        {
+            routeSelection.Hide();
+            ShowCorridor();
         }
     }
 
@@ -108,9 +120,15 @@ public class EncounterController : MonoBehaviour
         switch (runController.Phase)
         {
             case RunController.RunPhase.AwaitingRouteSelection:
+                SetCombatPresentation(false);
                 outcomePanel.SetActive(false);
-                if (!routeSelection.TryShow(runController, SelectOption))
+                if (!routeSelection.TryShow(runController, SelectOption, UpdatePassageHighlight))
                     ShowPanel("Route choice configuration error. See the Console.", null);
+                else if (runController.NextOptions.Count == 2 && junction != null)
+                {
+                    junction.Show();
+                    corridorView.SetActive(false);
+                }
                 break;
             case RunController.RunPhase.ExpeditionComplete:
                 ShowPanel("Expedition test complete\nBell-Warden stand-in cleared", "Retry");
@@ -165,19 +183,25 @@ public class EncounterController : MonoBehaviour
         routeSelection.Hide();
         outcomePanel.SetActive(false);
         SetCombatPresentation(false);
+        combatVisualPrepared = false;
         stageLabel.text = $"Travelling to stage {runController.State.StageIndex}/{runController.Route.Stages.Count}";
 
-        var type = runController.CurrentOption.Definition.Type;
-        // Events and the boss use the authored closed-door plate.
-        var plate = type is EncounterType.Combat or EncounterType.Supply ? combatAndSupplyPlate : null;
+        var options = runController.Route.Stages[runController.State.StageIndex - 1].Options;
+        bool fromJunction = options.Count == 2 && junction != null && junction.gameObject.activeSelf;
+        int direction = fromJunction ? (options[0] == runController.CurrentOption ? -1 : 1) : 0;
+        if (fromJunction)
+            junction.SetSelection(direction < 0 ? 0 : 1);
+
         awaitingTraversal = true;
-        if (corridorTraversal != null && corridorTraversal.TryBeginTraversal(plate, FinishTraversal))
+        if (corridorTraversal != null && corridorTraversal.TryBeginTraversal(DestinationPlate(), FinishTraversal,
+            fromJunction ? junction.transform : null, direction, PrepareMaskedArrival))
             return;
 
         Debug.LogError("Could not begin corridor traversal. Arriving at the selected encounter without animation.", this);
+        awaitingTraversal = false;
         if (corridorTraversal != null)
             corridorTraversal.CancelTraversal();
-        awaitingTraversal = false;
+        RestoreAcceptedDestination();
         arrivalFrame = Time.frameCount + 1;
     }
 
@@ -188,10 +212,58 @@ public class EncounterController : MonoBehaviour
 
         awaitingTraversal = false;
         if (!arrived)
+        {
             Debug.LogWarning("Corridor traversal was interrupted. Arriving at the selected encounter without animation.", this);
+            RestoreAcceptedDestination();
+        }
 
         // Keep inputs disabled through the frame that completes travel.
         arrivalFrame = Time.frameCount + 1;
+    }
+
+    private Sprite DestinationPlate()
+    {
+        var type = runController.CurrentOption.Definition.Type;
+        return type is EncounterType.Combat or EncounterType.Supply ? combatAndSupplyPlate : null;
+    }
+
+    private void RestoreAcceptedDestination()
+    {
+        ShowCorridor();
+        if (corridorTraversal == null || !corridorTraversal.TryApplyDestination(DestinationPlate()))
+            Debug.LogError("The accepted corridor plate could not be applied. Check the traversal references.", this);
+    }
+
+    private void UpdatePassageHighlight(int index)
+    {
+        if (junction != null)
+            junction.SetSelection(index);
+    }
+
+    private void ShowCorridor()
+    {
+        if (junction != null)
+            junction.Hide();
+        if (corridorView != null)
+            corridorView.SetActive(true);
+    }
+
+    private void PrepareMaskedArrival()
+    {
+        ShowCorridor();
+        if (runController.CurrentOption.Definition.Type is EncounterType.Combat or EncounterType.Boss)
+            PrepareCombatVisual();
+    }
+
+    private void PrepareCombatVisual()
+    {
+        if (combatVisualPrepared)
+            return;
+
+        // Only the sprite and idle animation are prepared here. Attack timing starts on arrival.
+        enemyHealth.gameObject.SetActive(true);
+        enemyHealth.ResetForEncounter();
+        combatVisualPrepared = true;
     }
 
 #if UNITY_EDITOR
@@ -219,8 +291,8 @@ public class EncounterController : MonoBehaviour
         bool combat = definition.Type is EncounterType.Combat or EncounterType.Boss;
         if (combat)
         {
+            PrepareCombatVisual();
             SetCombatPresentation(true);
-            enemyHealth.ResetForEncounter();
             enemyAttack.PrepareEncounter();
             playerCombat.ResetForEncounter();
         }

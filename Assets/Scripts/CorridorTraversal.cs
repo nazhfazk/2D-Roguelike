@@ -14,12 +14,20 @@ public class CorridorTraversal : MonoBehaviour
     [SerializeField, Min(1f)] private float approachScale = 1.85f;
     [SerializeField, Range(0.1f, 0.6f)] private float revealFraction = 0.28f;
     [SerializeField, Range(0f, 0.95f)] private float veilStart = 0.66f;
+    [SerializeField, Min(0f)] private float alignmentDuration = 0.3f;
+    [SerializeField] private Vector2 alignmentOffset = new Vector2(2.05f, 1.55f);
 
     private Vector3 restingScale;
+    private Transform departureView;
+    private Vector3 departurePosition;
+    private Vector3 departureScale;
+    private Vector3 alignmentShift;
+    private float alignmentTime;
     private Sprite originalWall;
     private Sprite departureWall;
     private Sprite destinationWall;
     private Action<bool> onFinished;
+    private Action onMasked;
     private float elapsed;
     private bool moving;
     private bool switched;
@@ -46,7 +54,8 @@ public class CorridorTraversal : MonoBehaviour
     }
 
     // A null destination uses the plate authored in the scene. False reports interruption.
-    public bool TryBeginTraversal(Sprite destination, Action<bool> completion)
+    public bool TryBeginTraversal(Sprite destination, Action<bool> completion,
+        Transform junction = null, int direction = 0, Action masked = null)
     {
         if (!isActiveAndEnabled || moving || originalWall == null)
             return false;
@@ -54,6 +63,14 @@ public class CorridorTraversal : MonoBehaviour
         departureWall = distantWall.sprite;
         destinationWall = destination != null ? destination : originalWall;
         onFinished = completion;
+        onMasked = masked;
+        departureView = junction != null ? junction : corridor;
+        departurePosition = departureView.localPosition;
+        departureScale = departureView.localScale;
+        alignmentTime = junction != null && direction != 0 ? alignmentDuration : 0f;
+        alignmentShift = junction != null && direction != 0
+            ? new Vector3(-Mathf.Sign(direction) * alignmentOffset.x, -alignmentOffset.y, 0f)
+            : Vector3.zero;
         switched = false;
         elapsed = 0f;
         moving = true;
@@ -64,6 +81,22 @@ public class CorridorTraversal : MonoBehaviour
     {
         if (moving)
             Finish(false);
+    }
+
+    // Immediate arrival after a rejected or interrupted animation. Safe while disabled.
+    public bool TryApplyDestination(Sprite destination)
+    {
+        if (moving || originalWall == null || corridor == null || distantWall == null || siltVeil == null)
+            return false;
+
+        Sprite plate = destination != null ? destination : originalWall;
+        if (plate == null)
+            return false;
+
+        corridor.localScale = restingScale;
+        distantWall.sprite = plate;
+        SetVeil(0f);
+        return true;
     }
 
     private void OnDisable()
@@ -81,28 +114,39 @@ public class CorridorTraversal : MonoBehaviour
         }
 
         elapsed += Time.deltaTime;
-        float pushDuration = stepDuration * (1f - revealFraction);
-        if (elapsed < pushDuration)
+        if (elapsed < alignmentTime)
         {
-            float progress = elapsed / pushDuration;
+            departureView.localPosition = departurePosition +
+                alignmentShift * Mathf.SmoothStep(0f, 1f, elapsed / alignmentTime);
+            return;
+        }
+
+        float forwardElapsed = elapsed - alignmentTime;
+        float pushDuration = stepDuration * (1f - revealFraction);
+        if (forwardElapsed < pushDuration)
+        {
+            float progress = forwardElapsed / pushDuration;
             float scale = Mathf.Lerp(1f, approachScale, Mathf.SmoothStep(0f, 1f, progress));
-            corridor.localScale = restingScale * scale;
+            departureView.localScale = departureScale * scale;
+            departureView.localPosition = departurePosition + alignmentShift * scale;
             SetVeil(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(veilStart, 1f, progress)));
             return;
         }
 
         if (!switched)
         {
-            // The two perspective plates only line up at their authored rest scale.
+            // Render the swap fully masked while keeping the original traversal clock.
             SetVeil(1f);
-            corridor.localScale = restingScale;
+            RestoreDepartureTransform();
             distantWall.sprite = destinationWall;
             switched = true;
-            elapsed = pushDuration;
+            var masked = onMasked;
+            onMasked = null;
+            masked?.Invoke();
             return;
         }
 
-        float reveal = Mathf.InverseLerp(pushDuration, stepDuration, elapsed);
+        float reveal = Mathf.InverseLerp(pushDuration, stepDuration, forwardElapsed);
         SetVeil(1f - Mathf.SmoothStep(0f, 1f, reveal));
         if (reveal >= 1f)
             Finish(true);
@@ -111,8 +155,7 @@ public class CorridorTraversal : MonoBehaviour
     private void Finish(bool arrived)
     {
         moving = false;
-        if (corridor != null)
-            corridor.localScale = restingScale;
+        RestoreDepartureTransform();
         if (!arrived && distantWall != null)
             distantWall.sprite = departureWall;
         if (siltVeil != null)
@@ -120,9 +163,20 @@ public class CorridorTraversal : MonoBehaviour
 
         var completion = onFinished;
         onFinished = null;
+        onMasked = null;
+        departureView = null;
         departureWall = null;
         destinationWall = null;
         completion?.Invoke(arrived);
+    }
+
+    private void RestoreDepartureTransform()
+    {
+        if (departureView == null)
+            return;
+
+        departureView.localPosition = departurePosition;
+        departureView.localScale = departureScale;
     }
 
     private void SetVeil(float alpha)

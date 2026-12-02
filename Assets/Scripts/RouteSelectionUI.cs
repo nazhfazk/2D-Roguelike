@@ -18,12 +18,13 @@ public sealed class RouteSelectionUI : MonoBehaviour
     [SerializeField] private Color selectedColor = new Color(0.14f, 0.40f, 0.43f);
 
     private Action<int> confirmSelection;
+    private Action<int> selectionChanged;
     private int selectedIndex;
     private int openedFrame;
     private bool hasChoice;
     private bool previousNavigationEvents;
 
-    internal bool TryShow(RunController run, Action<int> confirm)
+    internal bool TryShow(RunController run, Action<int> confirm, Action<int> onSelectionChanged)
     {
         var options = run.NextOptions;
         if (options.Count is < 1 or > 2)
@@ -35,6 +36,7 @@ public sealed class RouteSelectionUI : MonoBehaviour
 
         hasChoice = options.Count == 2;
         confirmSelection = confirm;
+        selectionChanged = onSelectionChanged;
         openedFrame = Time.frameCount;
         leftLabel.text = Describe(run, options[0], hasChoice ? "Left (A)\n" : "");
         rightButton.gameObject.SetActive(hasChoice);
@@ -55,6 +57,7 @@ public sealed class RouteSelectionUI : MonoBehaviour
     internal void Hide()
     {
         confirmSelection = null;
+        selectionChanged = null;
         if (gameObject.activeSelf)
             eventSystem.SetSelectedGameObject(null);
         gameObject.SetActive(false);
@@ -103,6 +106,7 @@ public sealed class RouteSelectionUI : MonoBehaviour
         leftButton.image.color = hasChoice && index == 0 ? selectedColor : normalColor;
         rightButton.image.color = index == 1 ? selectedColor : normalColor;
         confirmButton.interactable = index >= 0;
+        selectionChanged?.Invoke(index);
     }
 
     private void Confirm()
