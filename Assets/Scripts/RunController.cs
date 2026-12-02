@@ -10,6 +10,7 @@ public class RunController : MonoBehaviour
     {
         ConfigurationError,
         ActiveCombat,
+        AwaitingRewardSelection,
         AwaitingRouteSelection,
         NonCombatInteraction,
         Preparing,
@@ -19,6 +20,9 @@ public class RunController : MonoBehaviour
 
     [SerializeField] private PlayerResources playerResources;
     [SerializeField] private EncounterDefinition[] routeCatalog;
+    [SerializeField] private EquipmentDefinition[] equipmentCatalog;
+    [SerializeField, Min(1)] private int medicalSalvageRecovery = 20;
+    [SerializeField, Min(1)] private int airCanisterRecovery = 15;
     [SerializeField] private bool useFixedSeed;
     [SerializeField] private int fixedSeed = 12345;
     [SerializeField, Min(1)] private int maxHealth = 100;
@@ -35,6 +39,7 @@ public class RunController : MonoBehaviour
     public RouteOption CurrentOption { get; private set; }
     public RunPhase Phase { get; private set; }
     public int SupplyAirRecovery => supplyAirRecovery;
+    public IReadOnlyList<RewardOffer> PendingRewards { get; private set; } = Array.Empty<RewardOffer>();
     internal event Action EquipmentChanged;
     public IReadOnlyList<RouteOption> NextOptions => Phase == RunPhase.AwaitingRouteSelection
         ? Route.Stages[State.StageIndex].Options
@@ -56,6 +61,17 @@ public class RunController : MonoBehaviour
         {
             Debug.LogError($"Cannot generate expedition route: {exception.Message}", this);
             EndRun(RunPhase.ConfigurationError);
+            return;
+        }
+
+        try
+        {
+            RewardGenerator.ValidateCatalog(equipmentCatalog, medicalSalvageRecovery, airCanisterRecovery);
+        }
+        catch (ArgumentException exception)
+        {
+            Debug.LogError($"Invalid expedition reward configuration: {exception.Message}", this);
+            EndRun(RunPhase.ConfigurationError);
         }
     }
 
@@ -66,16 +82,56 @@ public class RunController : MonoBehaviour
         _ => State.GetTravelAirCost(standardTravelCost)
     };
 
-    public bool TryEquip(EquipmentDefinition item)
+    private bool TryApplyEquipment(EquipmentDefinition item)
     {
-        if (!isActiveAndEnabled || !playerResources.isActiveAndEnabled || playerResources.IsCombatActive ||
-            Phase is not (RunPhase.AwaitingRouteSelection or RunPhase.NonCombatInteraction) || !State.TryEquip(item))
+        if (!State.TryEquip(item))
             return false;
 
         playerResources.RefreshHealth();
         EquipmentChanged?.Invoke();
         return true;
     }
+
+    public bool TryClaimReward(RewardOffer offer)
+    {
+        if (!CanResolveReward() || offer == null || !PendingRewards.Contains(offer))
+            return false;
+
+        // Remove this opportunity before applying effects or notifying equipment listeners.
+        var offers = PendingRewards;
+        PendingRewards = Array.Empty<RewardOffer>();
+        switch (offer.Type)
+        {
+            case RewardType.Equipment:
+                if (!RewardGenerator.IsValidEquipment(offer.Equipment) || !TryApplyEquipment(offer.Equipment))
+                {
+                    PendingRewards = offers;
+                    return false;
+                }
+                break;
+            case RewardType.Health:
+                playerResources.RecoverHealth(offer.GetRecovery(State));
+                break;
+            case RewardType.Air:
+                playerResources.RecoverAir(offer.GetRecovery(State));
+                break;
+        }
+        Phase = RunPhase.AwaitingRouteSelection;
+        return true;
+    }
+
+    public bool TrySkipReward()
+    {
+        if (!CanResolveReward())
+            return false;
+
+        PendingRewards = Array.Empty<RewardOffer>();
+        Phase = RunPhase.AwaitingRouteSelection;
+        return true;
+    }
+
+    private bool CanResolveReward() => isActiveAndEnabled && playerResources.isActiveAndEnabled &&
+        Phase == RunPhase.AwaitingRewardSelection && PendingRewards.Count > 0 && !playerResources.IsDefeated;
 
     internal bool CompleteCombat(int encounterId)
     {
@@ -101,10 +157,19 @@ public class RunController : MonoBehaviour
             EndRun(RunPhase.Defeat);
         else if (encounterId == Route.Stages.Count)
             EndRun(RunPhase.ExpeditionComplete);
+        else if (CurrentOption.Definition.Type == EncounterType.Combat)
+            BeginRewardSelection();
         else
             Phase = RunPhase.AwaitingRouteSelection;
 
         return true;
+    }
+
+    private void BeginRewardSelection()
+    {
+        PendingRewards = RewardGenerator.Generate(State, CurrentOption.Definition.Id, equipmentCatalog,
+            medicalSalvageRecovery, airCanisterRecovery);
+        Phase = PendingRewards.Count > 0 ? RunPhase.AwaitingRewardSelection : RunPhase.AwaitingRouteSelection;
     }
 
     internal void MarkDefeated()
@@ -139,11 +204,18 @@ public class RunController : MonoBehaviour
 
     private void EndRun(RunPhase outcome)
     {
+        PendingRewards = Array.Empty<RewardOffer>();
         Phase = outcome;
         playerResources.enabled = false;
     }
 
 #if UNITY_EDITOR
+    internal bool TryEquipForDevelopment(EquipmentDefinition item)
+    {
+        return isActiveAndEnabled && playerResources.isActiveAndEnabled && !playerResources.IsCombatActive &&
+            Phase is (RunPhase.AwaitingRouteSelection or RunPhase.NonCombatInteraction) && TryApplyEquipment(item);
+    }
+
     [ContextMenu("Development/Log Equipment and Effective Stats")]
     private void LogEquipment()
     {

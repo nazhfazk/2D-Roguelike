@@ -55,7 +55,7 @@ public sealed class EquipmentDefinition : ScriptableObject
 
         var item = (EquipmentDefinition)UnityEditor.Selection.activeObject;
         var run = FindFirstObjectByType<RunController>();
-        if (run != null && run.TryEquip(item))
+        if (run != null && run.TryEquipForDevelopment(item))
             Debug.Log($"Equipped {item.DisplayName} in {item.Slot}.", run);
         else
             Debug.LogWarning("Equipment can be changed at route selection or during a non-combat interaction.", item);

@@ -20,6 +20,7 @@ public class EncounterController : MonoBehaviour
     [SerializeField] private Text stageLabel;
     [SerializeField] private EventSystem eventSystem;
     [SerializeField] private RouteSelectionUI routeSelection;
+    [SerializeField] private RewardSelectionUI rewardSelection;
     [SerializeField] private CorridorTraversal corridorTraversal;
     [SerializeField] private Sprite combatAndSupplyPlate;
     [SerializeField] private GameObject corridorView;
@@ -33,6 +34,7 @@ public class EncounterController : MonoBehaviour
     {
         outcomePanel.SetActive(false);
         routeSelection.Hide();
+        rewardSelection.Hide();
         ShowCorridor();
     }
 
@@ -43,7 +45,7 @@ public class EncounterController : MonoBehaviour
         {
             SetCombatPresentation(false);
             stageLabel.text = "Expedition unavailable";
-            ShowPanel("Route configuration error. See the Console.", null);
+            ShowPanel("Expedition configuration error. See the Console.", null);
             return;
         }
 
@@ -53,7 +55,7 @@ public class EncounterController : MonoBehaviour
     private void OnEnable()
     {
         retryButton.onClick.AddListener(OnOutcomeAction);
-        if (runController.Phase == RunController.RunPhase.AwaitingRouteSelection)
+        if (runController.Phase is RunController.RunPhase.AwaitingRouteSelection or RunController.RunPhase.AwaitingRewardSelection)
             ShowOutcome();
     }
 
@@ -61,6 +63,8 @@ public class EncounterController : MonoBehaviour
     {
         if (retryButton != null)
             retryButton.onClick.RemoveListener(OnOutcomeAction);
+        if (rewardSelection != null && rewardSelection.gameObject.activeSelf)
+            rewardSelection.Hide();
         if (awaitingTraversal)
         {
             awaitingTraversal = false;
@@ -117,8 +121,16 @@ public class EncounterController : MonoBehaviour
 
     private void ShowOutcome()
     {
+        rewardSelection.Hide();
         switch (runController.Phase)
         {
+            case RunController.RunPhase.AwaitingRewardSelection:
+                outcomePanel.SetActive(false);
+                routeSelection.Hide();
+                ShowCorridor();
+                SetCombatPresentation(false);
+                rewardSelection.Show(runController, ShowOutcome);
+                break;
             case RunController.RunPhase.AwaitingRouteSelection:
                 SetCombatPresentation(false);
                 outcomePanel.SetActive(false);

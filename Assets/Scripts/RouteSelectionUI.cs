@@ -89,7 +89,13 @@ public sealed class RouteSelectionUI : MonoBehaviour
 
     private void RefreshPrices()
     {
+        if (displayedRun == null)
+            return;
+
         var options = displayedRun.NextOptions;
+        if (options.Count != (hasChoice ? 2 : 1))
+            return;
+
         leftLabel.text = Describe(displayedRun, options[0], hasChoice ? "Left (A)\n" : "");
         if (hasChoice)
             rightLabel.text = Describe(displayedRun, options[1], "Right (D)\n");
