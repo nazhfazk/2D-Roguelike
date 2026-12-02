@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c70ed5671c5a464a95b43a573102589, type: 3}
+  m_Name: Anchor Talisman
+  m_EditorClassIdentifier: 
+  id: anchor-talisman
+  displayName: Anchor Talisman
+  slot: 2
+  description: A sunken talisman that helps the diver regain strength more quickly
+    during combat.
+  icon: {fileID: -341069920894849664, guid: fc2709d245547604ea7777fb00690002, type: 3}
+  attackDamageBonus: 0
+  attackIntervalAdjustment: 0
+  maxHealthBonus: 0
+  enemyDamageReduction: 0
+  travelAirDiscount: 0
+  staminaRegenBonus: 0.25

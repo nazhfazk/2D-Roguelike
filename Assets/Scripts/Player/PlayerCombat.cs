@@ -37,6 +37,8 @@ public class PlayerCombat : MonoBehaviour
 
     public float LastDodgeStart { get; private set; } = float.NegativeInfinity;
     public float DodgeWindow => dodgeWindow;
+    internal int EffectiveAttackDamage => resources.GetAttackDamage(damage);
+    internal float EffectiveAttackInterval => resources.GetAttackInterval(attackInterval);
     public float DodgeEnd => LastDodgeStart + dodgeWindow;
     public int DefensiveLane => Time.time < DodgeEnd ? dodgeLane : 0;
 
@@ -95,7 +97,7 @@ public class PlayerCombat : MonoBehaviour
 
         phase = AttackPhase.WindUp;
         phaseStart = Time.time;
-        nextAttackTime = phaseStart + attackInterval;
+        nextAttackTime = phaseStart + EffectiveAttackInterval;
     }
 
     private void OnDodge(InputAction.CallbackContext context)
@@ -149,7 +151,7 @@ public class PlayerCombat : MonoBehaviour
             {
                 phase = AttackPhase.Recovery;
                 phaseStart = Time.time;
-                enemy.TakeDamage(damage);
+                enemy.TakeDamage(EffectiveAttackDamage);
             }
         }
         else if (phase == AttackPhase.Recovery)

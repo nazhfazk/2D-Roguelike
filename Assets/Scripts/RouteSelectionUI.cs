@@ -23,6 +23,7 @@ public sealed class RouteSelectionUI : MonoBehaviour
     private int openedFrame;
     private bool hasChoice;
     private bool previousNavigationEvents;
+    private RunController displayedRun;
 
     internal bool TryShow(RunController run, Action<int> confirm, Action<int> onSelectionChanged)
     {
@@ -38,10 +39,9 @@ public sealed class RouteSelectionUI : MonoBehaviour
         confirmSelection = confirm;
         selectionChanged = onSelectionChanged;
         openedFrame = Time.frameCount;
-        leftLabel.text = Describe(run, options[0], hasChoice ? "Left (A)\n" : "");
+        displayedRun = run;
+        RefreshPrices();
         rightButton.gameObject.SetActive(hasChoice);
-        if (hasChoice)
-            rightLabel.text = Describe(run, options[1], "Right (D)\n");
 
         leftButton.interactable = hasChoice;
         confirmLabel.text = hasChoice ? "Confirm" : "Continue";
@@ -61,6 +61,7 @@ public sealed class RouteSelectionUI : MonoBehaviour
         if (gameObject.activeSelf)
             eventSystem.SetSelectedGameObject(null);
         gameObject.SetActive(false);
+        displayedRun = null;
     }
 
     private void OnEnable()
@@ -71,6 +72,8 @@ public sealed class RouteSelectionUI : MonoBehaviour
         leftButton.onClick.AddListener(SelectLeft);
         rightButton.onClick.AddListener(SelectRight);
         confirmButton.onClick.AddListener(Confirm);
+        if (displayedRun != null)
+            displayedRun.EquipmentChanged += RefreshPrices;
     }
 
     private void OnDisable()
@@ -80,6 +83,16 @@ public sealed class RouteSelectionUI : MonoBehaviour
         leftButton.onClick.RemoveListener(SelectLeft);
         rightButton.onClick.RemoveListener(SelectRight);
         confirmButton.onClick.RemoveListener(Confirm);
+        if (displayedRun != null)
+            displayedRun.EquipmentChanged -= RefreshPrices;
+    }
+
+    private void RefreshPrices()
+    {
+        var options = displayedRun.NextOptions;
+        leftLabel.text = Describe(displayedRun, options[0], hasChoice ? "Left (A)\n" : "");
+        if (hasChoice)
+            rightLabel.text = Describe(displayedRun, options[1], "Right (D)\n");
     }
 
     private void Update()

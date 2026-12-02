@@ -35,6 +35,7 @@ public class RunController : MonoBehaviour
     public RouteOption CurrentOption { get; private set; }
     public RunPhase Phase { get; private set; }
     public int SupplyAirRecovery => supplyAirRecovery;
+    internal event Action EquipmentChanged;
     public IReadOnlyList<RouteOption> NextOptions => Phase == RunPhase.AwaitingRouteSelection
         ? Route.Stages[State.StageIndex].Options
         : Array.Empty<RouteOption>();
@@ -61,9 +62,20 @@ public class RunController : MonoBehaviour
     public int GetTravelAirCost(RouteOption option) => option.Cost switch
     {
         TravelCost.None => 0,
-        TravelCost.Risky => riskyTravelCost,
-        _ => standardTravelCost
+        TravelCost.Risky => State.GetTravelAirCost(riskyTravelCost),
+        _ => State.GetTravelAirCost(standardTravelCost)
     };
+
+    public bool TryEquip(EquipmentDefinition item)
+    {
+        if (!isActiveAndEnabled || !playerResources.isActiveAndEnabled || playerResources.IsCombatActive ||
+            Phase is not (RunPhase.AwaitingRouteSelection or RunPhase.NonCombatInteraction) || !State.TryEquip(item))
+            return false;
+
+        playerResources.RefreshHealth();
+        EquipmentChanged?.Invoke();
+        return true;
+    }
 
     internal bool CompleteCombat(int encounterId)
     {
@@ -132,6 +144,28 @@ public class RunController : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+    [ContextMenu("Development/Log Equipment and Effective Stats")]
+    private void LogEquipment()
+    {
+        if (State == null)
+            return;
+
+        var report = new StringBuilder("Equipment");
+        foreach (EquipmentSlot slot in Enum.GetValues(typeof(EquipmentSlot)))
+            report.AppendLine().Append($"{slot} — {State.GetEquipment(slot)?.DisplayName ?? "Empty"}");
+
+        var combat = FindFirstObjectByType<PlayerCombat>(FindObjectsInactive.Include);
+        if (combat != null)
+            report.AppendLine().Append($"Attack — {combat.EffectiveAttackDamage} damage, {combat.EffectiveAttackInterval:0.00} s interval");
+        var enemy = FindFirstObjectByType<EnemyAttack>(FindObjectsInactive.Include);
+        if (enemy != null)
+            report.AppendLine().Append($"Enemy hit — {enemy.EffectiveDamage} damage");
+        report.AppendLine().Append($"HP — {State.Health}/{State.MaxHealth} (base max {State.BaseMaxHealth})");
+        report.AppendLine().Append($"Travel — {State.GetTravelAirCost(standardTravelCost)} standard, {State.GetTravelAirCost(riskyTravelCost)} risky Air");
+        report.AppendLine().Append($"Stamina regeneration — {playerResources.EffectiveStaminaRegenRate:0.##}/s during combat");
+        Debug.Log(report.ToString(), this);
+    }
+
     [ContextMenu("Development/Log Generated Route")]
     private void LogGeneratedRoute()
     {

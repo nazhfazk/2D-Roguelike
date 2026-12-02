@@ -24,6 +24,11 @@ public class PlayerResources : MonoBehaviour
     public bool IsDefeated => Health == 0;
     public bool IsDrowning => run.IsDrowning;
     internal bool IsCombatActive => combatActive;
+    internal float EffectiveStaminaRegenRate => run.GetStaminaRegenRate(regenerationRate);
+
+    internal int GetAttackDamage(int baseDamage) => run.GetAttackDamage(baseDamage);
+    internal float GetAttackInterval(float baseInterval) => run.GetAttackInterval(baseInterval);
+    internal int GetEnemyCombatDamage(int baseDamage) => run.GetEnemyCombatDamage(baseDamage);
 
     internal void Initialize(RunState state)
     {
@@ -94,6 +99,12 @@ public class PlayerResources : MonoBehaviour
         RefreshHealth();
     }
 
+    internal void TakeEnemyCombatDamage(int baseDamage)
+    {
+        if (combatActive)
+            TakeDamage(GetEnemyCombatDamage(baseDamage));
+    }
+
     public bool TrySpendStamina(int cost)
     {
         if (!isActiveAndEnabled || !combatActive || IsDefeated || !run.TrySpendStamina(cost))
@@ -110,11 +121,11 @@ public class PlayerResources : MonoBehaviour
             return;
 
         float elapsed = Mathf.Min(Time.deltaTime, Time.time - regenerateAt);
-        run.RegenerateStamina(regenerationRate * elapsed);
+        run.RegenerateStamina(EffectiveStaminaRegenRate * elapsed);
         RefreshStamina();
     }
 
-    private void RefreshHealth()
+    internal void RefreshHealth()
     {
         healthFill.anchorMax = new Vector2((float)Health / run.MaxHealth, 1f);
         healthLabel.text = $"HP  {Health} / {run.MaxHealth}";

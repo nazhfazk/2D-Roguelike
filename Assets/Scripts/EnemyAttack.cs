@@ -32,6 +32,7 @@ public class EnemyAttack : MonoBehaviour
     private float impactTime;
     private bool watchForLateDodge;
     private int unsafeLane = -1;
+    internal int EffectiveDamage => resources.GetEnemyCombatDamage(damage);
 
     private void Start()
     {
@@ -159,7 +160,7 @@ public class EnemyAttack : MonoBehaviour
             else
                 resultLabel.text = "Hit - stayed in the center";
 
-            resources.TakeDamage(damage);
+            resources.TakeEnemyCombatDamage(damage);
         }
         unsafeLane = -unsafeLane;
     }
