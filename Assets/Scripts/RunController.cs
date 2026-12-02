@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -6,14 +8,14 @@ public class RunController : MonoBehaviour
 {
     public enum RunPhase
     {
-        Active,
-        EncounterCleared,
+        ConfigurationError,
+        ActiveCombat,
+        AwaitingRouteSelection,
+        NonCombatInteraction,
         Preparing,
-        SequenceComplete,
+        ExpeditionComplete,
         Defeat
     }
-
-    private const int FinalTestEncounter = 2;
 
     [SerializeField] private PlayerResources playerResources;
     [SerializeField] private EncounterDefinition[] routeCatalog;
@@ -30,70 +32,105 @@ public class RunController : MonoBehaviour
 
     public RunState State { get; private set; }
     public ExpeditionRoute Route { get; private set; }
+    public RouteOption CurrentOption { get; private set; }
     public RunPhase Phase { get; private set; }
+    public int SupplyAirRecovery => supplyAirRecovery;
+    public IReadOnlyList<RouteOption> NextOptions => Phase == RunPhase.AwaitingRouteSelection
+        ? Route.Stages[State.StageIndex].Options
+        : Array.Empty<RouteOption>();
 
     private void Awake()
     {
         int seed = useFixedSeed ? fixedSeed : Guid.NewGuid().GetHashCode();
         State = new RunState(seed, maxHealth, maxStamina, maxAir, startingAir);
         playerResources.Initialize(State);
+        playerResources.SetCombatActive(false);
         try
         {
             Route = RouteGenerator.Generate(State.Seed, routeCatalog);
+            CurrentOption = Route.Stages[0].Options[0];
+            Phase = RunPhase.Preparing;
         }
         catch (ArgumentException exception)
         {
             Debug.LogError($"Cannot generate expedition route: {exception.Message}", this);
+            EndRun(RunPhase.ConfigurationError);
         }
     }
 
-    public void ConsumeTravelAir(bool risky)
+    public int GetTravelAirCost(RouteOption option) => option.Cost switch
     {
-        playerResources.ConsumeAir(risky ? riskyTravelCost : standardTravelCost);
-    }
+        TravelCost.None => 0,
+        TravelCost.Risky => riskyTravelCost,
+        _ => standardTravelCost
+    };
 
-    public void RecoverSupplyAir()
+    private void RecoverSupplyAir()
     {
         playerResources.RecoverAir(supplyAirRecovery);
     }
 
-    // Call after encounter resource effects. True means this completion was accepted.
-    public bool CompleteEncounter(int encounterId)
+    internal bool CompleteCombat(int encounterId)
     {
-        if (Phase != RunPhase.Active || playerResources.IsCombatActive || encounterId != State.StageIndex ||
+        return Phase == RunPhase.ActiveCombat && CompleteEncounter(encounterId);
+    }
+
+    internal bool CompleteInteraction(int encounterId)
+    {
+        if (Phase != RunPhase.NonCombatInteraction || encounterId != State.StageIndex ||
+            playerResources.IsDefeated)
+            return false;
+
+        if (CurrentOption.Definition.Type == EncounterType.Supply)
+            RecoverSupplyAir();
+
+        return CompleteEncounter(encounterId);
+    }
+
+    private bool CompleteEncounter(int encounterId)
+    {
+        if (playerResources.IsCombatActive || encounterId != State.StageIndex ||
             !playerResources.ApplyEncounterCompletion(encounterId, drowningDamage))
             return false;
 
         if (playerResources.IsDefeated)
             EndRun(RunPhase.Defeat);
-        else if (encounterId == FinalTestEncounter)
-            EndRun(RunPhase.SequenceComplete);
+        else if (encounterId == Route.Stages.Count)
+            EndRun(RunPhase.ExpeditionComplete);
         else
-            Phase = RunPhase.EncounterCleared;
+            Phase = RunPhase.AwaitingRouteSelection;
 
         return true;
     }
 
     internal void MarkDefeated()
     {
-        EndRun(RunPhase.Defeat);
+        if (Phase == RunPhase.ActiveCombat && playerResources.IsDefeated)
+            EndRun(RunPhase.Defeat);
     }
 
-    internal bool TryAdvanceEncounter()
+    public bool TrySelectNextOption(RouteOption option)
     {
-        if (Phase != RunPhase.EncounterCleared)
+        if (option == null || option.DestinationStage != State.StageIndex + 1 ||
+            !NextOptions.Contains(option))
             return false;
 
         Phase = RunPhase.Preparing;
-        ConsumeTravelAir(false);
+        CurrentOption = option;
+        playerResources.ConsumeAir(GetTravelAirCost(option));
         State.AdvanceStage();
         return true;
     }
 
-    internal void BeginPreparedEncounter()
+    internal bool BeginPreparedEncounter()
     {
-        playerResources.SetCombatActive(true);
-        Phase = RunPhase.Active;
+        if (Phase != RunPhase.Preparing || CurrentOption.DestinationStage != State.StageIndex)
+            return false;
+
+        bool combat = CurrentOption.Definition.Type is EncounterType.Combat or EncounterType.Boss;
+        playerResources.SetCombatActive(combat);
+        Phase = combat ? RunPhase.ActiveCombat : RunPhase.NonCombatInteraction;
+        return true;
     }
 
     private void EndRun(RunPhase outcome)
@@ -116,12 +153,11 @@ public class RunController : MonoBehaviour
             foreach (var option in stage.Options)
             {
                 var definition = option.Definition;
-                int airCost = option.Cost == TravelCost.None ? 0 :
-                    option.Cost == TravelCost.Risky ? riskyTravelCost : standardTravelCost;
+                int airCost = GetTravelAirCost(option);
                 report.AppendLine().Append($"  {definition.DisplayName} [{definition.Id}, {definition.Type}] " +
                     $"— {option.Cost} ({airCost} Air)");
                 if (definition.Type == EncounterType.Supply)
-                    report.Append($"; Air recovery opportunity (+{supplyAirRecovery} planned)");
+                    report.Append($"; Air recovery opportunity (+{supplyAirRecovery})");
                 if (!string.IsNullOrWhiteSpace(definition.Description))
                     report.Append($" — {definition.Description}");
             }
@@ -133,21 +169,14 @@ public class RunController : MonoBehaviour
     private void DebugConsumeStandardAir()
     {
         if (Application.isPlaying)
-            ConsumeTravelAir(false);
+            playerResources.ConsumeAir(standardTravelCost);
     }
 
     [ContextMenu("Development/Consume Risky Travel Air")]
     private void DebugConsumeRiskyAir()
     {
         if (Application.isPlaying)
-            ConsumeTravelAir(true);
-    }
-
-    [ContextMenu("Development/Recover Supply Air")]
-    private void DebugRecoverSupplyAir()
-    {
-        if (Application.isPlaying)
-            RecoverSupplyAir();
+            playerResources.ConsumeAir(riskyTravelCost);
     }
 
     [ContextMenu("Development/Recover 25 HP")]
