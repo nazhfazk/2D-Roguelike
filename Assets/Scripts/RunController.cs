@@ -65,11 +65,6 @@ public class RunController : MonoBehaviour
         _ => standardTravelCost
     };
 
-    private void RecoverSupplyAir()
-    {
-        playerResources.RecoverAir(supplyAirRecovery);
-    }
-
     internal bool CompleteCombat(int encounterId)
     {
         return Phase == RunPhase.ActiveCombat && CompleteEncounter(encounterId);
@@ -77,20 +72,17 @@ public class RunController : MonoBehaviour
 
     internal bool CompleteInteraction(int encounterId)
     {
-        if (Phase != RunPhase.NonCombatInteraction || encounterId != State.StageIndex ||
-            playerResources.IsDefeated)
+        if (Phase != RunPhase.NonCombatInteraction)
             return false;
 
-        if (CurrentOption.Definition.Type == EncounterType.Supply)
-            RecoverSupplyAir();
-
-        return CompleteEncounter(encounterId);
+        int airRecovery = CurrentOption.Definition.Type == EncounterType.Supply ? supplyAirRecovery : 0;
+        return CompleteEncounter(encounterId, airRecovery);
     }
 
-    private bool CompleteEncounter(int encounterId)
+    private bool CompleteEncounter(int encounterId, int airRecovery = 0)
     {
         if (playerResources.IsCombatActive || encounterId != State.StageIndex ||
-            !playerResources.ApplyEncounterCompletion(encounterId, drowningDamage))
+            !playerResources.ApplyEncounterCompletion(encounterId, drowningDamage, airRecovery))
             return false;
 
         if (playerResources.IsDefeated)

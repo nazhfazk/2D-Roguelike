@@ -19,6 +19,7 @@ public class EncounterController : MonoBehaviour
     [SerializeField] private Text actionLabel;
     [SerializeField] private Text stageLabel;
     [SerializeField] private EventSystem eventSystem;
+    [SerializeField] private RouteSelectionUI routeSelection;
 
     private int resumeFrame;
 
@@ -91,12 +92,9 @@ public class EncounterController : MonoBehaviour
         switch (runController.Phase)
         {
             case RunController.RunPhase.AwaitingRouteSelection:
-                var options = runController.NextOptions;
-                if (options.Count == 1)
-                    ShowPanel($"Next destination\n{DescribeOption(options[0])}", "Continue");
-                else
-                    ShowPanel($"Awaiting route selection\nLeft   {DescribeOption(options[0])}\n" +
-                        $"Right   {DescribeOption(options[1])}\nUse the Encounter component menu in the Editor.", null);
+                outcomePanel.SetActive(false);
+                if (runController.NextOptions.Count > 0)
+                    routeSelection.Show(runController, SelectOption);
                 break;
             case RunController.RunPhase.ExpeditionComplete:
                 ShowPanel("Expedition test complete\nBell-Warden stand-in cleared", "Retry");
@@ -105,12 +103,6 @@ public class EncounterController : MonoBehaviour
                 ShowPanel("Expedition Defeat", "Retry");
                 break;
         }
-    }
-
-    private string DescribeOption(RouteOption option)
-    {
-        return $"{option.Definition.DisplayName} ({option.Definition.Type}, " +
-            $"{runController.GetTravelAirCost(option)} Air)";
     }
 
     private void ShowPanel(string message, string action)
@@ -130,10 +122,6 @@ public class EncounterController : MonoBehaviour
 
         switch (runController.Phase)
         {
-            case RunController.RunPhase.AwaitingRouteSelection:
-                if (runController.NextOptions.Count == 1)
-                    SelectOption(0);
-                break;
             case RunController.RunPhase.NonCombatInteraction:
                 if (runController.CompleteInteraction(runController.State.StageIndex))
                     ShowOutcome();
@@ -149,10 +137,10 @@ public class EncounterController : MonoBehaviour
     private void SelectOption(int index)
     {
         var options = runController.NextOptions;
-        if (index >= options.Count || !runController.TrySelectNextOption(options[index]))
+        if (index < 0 || index >= options.Count || !runController.TrySelectNextOption(options[index]))
             return;
 
-        retryButton.interactable = false;
+        routeSelection.Hide();
         // Let the UI click or submit finish before enabling gameplay input.
         resumeFrame = Time.frameCount + 1;
     }

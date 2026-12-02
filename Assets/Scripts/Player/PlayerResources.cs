@@ -73,11 +73,12 @@ public class PlayerResources : MonoBehaviour
         RefreshHealth();
     }
 
-    internal bool ApplyEncounterCompletion(int encounterId, int drowningDamage)
+    internal bool ApplyEncounterCompletion(int encounterId, int drowningDamage, int airRecovery)
     {
         if (!isActiveAndEnabled || IsDefeated || !run.TryMarkEncounterCompleted(encounterId))
             return false;
 
+        RecoverAir(airRecovery);
         if (IsDrowning)
             TakeDamage(drowningDamage);
 
@@ -122,7 +123,9 @@ public class PlayerResources : MonoBehaviour
     private void RefreshAir()
     {
         airFill.anchorMax = new Vector2((float)run.Air / run.MaxAir, 1f);
-        airLabel.text = IsDrowning ? $"Air  0 / {run.MaxAir}  Drowning" : $"Air  {run.Air} / {run.MaxAir}";
+        airLabel.text = IsDrowning
+            ? $"Air  0 / {run.MaxAir}   Drowning: damage on encounter completion"
+            : $"Air  {run.Air} / {run.MaxAir}";
         airLabel.color = IsDrowning ? drowningColor : normalAirLabelColor;
     }
 
