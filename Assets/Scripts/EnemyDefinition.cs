@@ -1,5 +1,13 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+
+public enum EnemyAttackType
+{
+    LeftSweep,
+    RightSweep,
+    CenterSlam
+}
 
 [CreateAssetMenu(menuName = "Below the Bell/Enemy Definition")]
 public sealed class EnemyDefinition : ScriptableObject
@@ -14,6 +22,7 @@ public sealed class EnemyDefinition : ScriptableObject
     [SerializeField, Min(0.01f)] private float idleDuration = 1.5f;
     [SerializeField, Min(0.01f)] private float telegraphDuration = 1f;
     [SerializeField, Min(0.01f)] private float recoveryDuration = 1.2f;
+    [SerializeField] private EnemyAttackType[] attackSequence;
 
     [Header("Presentation")]
     [SerializeField] private Sprite initialSprite;
@@ -27,6 +36,7 @@ public sealed class EnemyDefinition : ScriptableObject
     public float IdleDuration => idleDuration;
     public float TelegraphDuration => telegraphDuration;
     public float RecoveryDuration => recoveryDuration;
+    public IReadOnlyList<EnemyAttackType> AttackSequence => Array.AsReadOnly(attackSequence ?? Array.Empty<EnemyAttackType>());
     public Sprite InitialSprite => initialSprite;
     public RuntimeAnimatorController IdleController => idleController;
     public float VisualScale => visualScale;
@@ -42,6 +52,11 @@ public sealed class EnemyDefinition : ScriptableObject
             throw new ArgumentException($"{context} needs positive, finite attack durations.");
         if (initialSprite == null || !IsPositiveFinite(visualScale))
             throw new ArgumentException($"{context} needs an initial Sprite and positive, finite visual scale.");
+        if (attackSequence == null || attackSequence.Length == 0)
+            throw new ArgumentException($"{context} needs an authored attack sequence.");
+        foreach (var attack in attackSequence)
+            if (attack is not (EnemyAttackType.LeftSweep or EnemyAttackType.RightSweep or EnemyAttackType.CenterSlam))
+                throw new ArgumentException($"{context} has an unsupported attack in its sequence: {attack}.");
     }
 
     private static bool IsPositiveFinite(float value) => float.IsFinite(value) && value > 0f;

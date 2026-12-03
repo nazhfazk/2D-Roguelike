@@ -10,6 +10,10 @@ public class EnemyMotion : MonoBehaviour
     [SerializeField] private Vector2 lunge = new Vector2(0.72f, -0.4f);
     [SerializeField] private float lungeLean = -24f;
     [SerializeField, Min(0.1f)] private float lungeScale = 1.26f;
+    [SerializeField] private float slamLift = 0.58f;
+    [SerializeField, Min(0.1f)] private float slamLiftScale = 0.89f;
+    [SerializeField] private float slamDrop = -0.65f;
+    [SerializeField, Min(0.1f)] private float slamImpactScale = 1.18f;
     [SerializeField] private AnimationCurve preparation = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
     [SerializeField] private AnimationCurve strike = new AnimationCurve(
         new Keyframe(0f, 0f), new Keyframe(0.22f, -0.32f), new Keyframe(0.45f, -0.24f),
@@ -35,26 +39,30 @@ public class EnemyMotion : MonoBehaviour
         SetPose(new Vector2(0f, rise), 0f, 1f, 1);
     }
 
-    public void Prepare(int side, float progress)
+    public void Prepare(EnemyAttackType attack, float progress)
     {
         float amount = preparation.Evaluate(progress);
-        SetPose(pullback * amount, pullbackLean * amount, Mathf.LerpUnclamped(1f, pullbackScale, amount), side);
+        bool slam = attack == EnemyAttackType.CenterSlam;
+        SetPose((slam ? Vector2.up * slamLift : pullback) * amount,
+            pullbackLean * amount, Mathf.LerpUnclamped(1f, slam ? slamLiftScale : pullbackScale, amount), Direction(attack));
     }
 
-    public void WindUp(int side, float progress)
+    public void WindUp(EnemyAttackType attack, float progress)
     {
-        ShowStrike(side, strike.Evaluate(progress));
+        ShowStrike(attack, strike.Evaluate(progress));
     }
 
-    public void Impact(int side)
+    public void Impact(EnemyAttackType attack)
     {
-        ShowStrike(side, 1f);
+        ShowStrike(attack, 1f);
     }
 
-    public void Recover(int side, float progress)
+    public void Recover(EnemyAttackType attack, float progress)
     {
         float amount = 1f - recoil.Evaluate(progress);
-        SetPose(lunge * amount, lungeLean * amount, Mathf.LerpUnclamped(1f, lungeScale, amount), side);
+        bool slam = attack == EnemyAttackType.CenterSlam;
+        SetPose((slam ? Vector2.up * slamDrop : lunge) * amount, lungeLean * amount,
+            Mathf.LerpUnclamped(1f, slam ? slamImpactScale : lungeScale, amount), Direction(attack));
     }
 
     public void ResetPose()
@@ -62,12 +70,22 @@ public class EnemyMotion : MonoBehaviour
         SetPose(Vector2.zero, 0f, 1f, 1);
     }
 
-    private void ShowStrike(int side, float amount)
+    private void ShowStrike(EnemyAttackType attack, float amount)
     {
-        SetPose(Vector2.LerpUnclamped(pullback, lunge, amount),
+        bool slam = attack == EnemyAttackType.CenterSlam;
+        SetPose(Vector2.LerpUnclamped(slam ? Vector2.up * slamLift : pullback,
+                slam ? Vector2.up * slamDrop : lunge, amount),
             Mathf.LerpUnclamped(pullbackLean, lungeLean, amount),
-            Mathf.LerpUnclamped(pullbackScale, lungeScale, amount), side);
+            Mathf.LerpUnclamped(slam ? slamLiftScale : pullbackScale, slam ? slamImpactScale : lungeScale, amount),
+            Direction(attack));
     }
+
+    private static int Direction(EnemyAttackType attack) => attack switch
+    {
+        EnemyAttackType.LeftSweep => -1,
+        EnemyAttackType.RightSweep => 1,
+        _ => 0
+    };
 
     private void SetPose(Vector2 offset, float lean, float scale, int side)
     {

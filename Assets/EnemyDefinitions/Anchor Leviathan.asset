@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3335e75d2e57af342aa4be3a7a967e37, type: 3}
+  m_Name: Anchor Leviathan
+  m_EditorClassIdentifier: 
+  id: anchor-leviathan
+  displayName: Anchor Leviathan
+  maxHealth: 160
+  attackDamage: 30
+  idleDuration: 1
+  telegraphDuration: 1.6
+  recoveryDuration: 1.8
+  attackSequence: 000000000200000001000000
+  initialSprite: {fileID: 21300000, guid: 53d8a62e9880d49419cbeefb025bc5bf, type: 3}
+  idleController: {fileID: 9100000, guid: c3c407c313211f2409e92588d471eae0, type: 2}
+  visualScale: 7.65

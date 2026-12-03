@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Drifter Ambush
   m_EditorClassIdentifier: 
   id: drifter-ambush
-  displayName: Drifter Ambush
+  displayName: Anchor Leviathan
   type: 0
   riskyTravel: 0
-  description: An alternate opening combat assignment.
-  enemy: {fileID: 11400000, guid: b7606da9539440f4493be273729fc0a7, type: 2}
+  description: A heavy armored foe mixes slow sweeps with a center slam.
+  enemy: {fileID: 11400000, guid: 1cdae6bd1e3ef604d83ba1dd3ff7a074, type: 2}
   eventNarrative: 
   eventIllustration: {fileID: 0}
   eventChoices: []

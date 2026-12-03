@@ -19,6 +19,7 @@ MonoBehaviour:
   idleDuration: 1.5
   telegraphDuration: 1
   recoveryDuration: 1.2
+  attackSequence: 0000000001000000
   initialSprite: {fileID: 21300000, guid: 0180ecfe3ec6b254ead2b9ad02125639, type: 3}
   idleController: {fileID: 9100000, guid: 6fb4985be172ccd439ba88b74d12fdf6, type: 2}
   visualScale: 6.65
