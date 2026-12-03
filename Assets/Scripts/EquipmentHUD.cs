@@ -71,7 +71,8 @@ public sealed class EquipmentHUD : MonoBehaviour
         var item = run.State.GetEquipment(slot);
         string effects = item != null ? EquipmentDisplayText.Modifiers(item) :
             slot == EquipmentSlot.Weapon ? "Standard harpoon with no attachment." : "No modifiers equipped.";
-        tooltipText.text = $"{EquipmentDisplayText.Name(slot, item)}  ·  {slot}\n{effects}";
+        tooltipText.text = $"<color=#B39A68><size=28><b>{EquipmentDisplayText.Name(slot, item)}</b></size></color>\n" +
+            $"<color=#9CB6B0>{slot}</color>\n{effects}";
         tooltip.SetActive(true);
     }
 

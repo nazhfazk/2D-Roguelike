@@ -15,8 +15,7 @@ public sealed class RewardSelectionUI : MonoBehaviour
     [SerializeField] private Button claimButton;
     [SerializeField] private Button skipButton;
     [SerializeField] private EventSystem eventSystem;
-    [SerializeField] private Color normalColor = new Color(0.08f, 0.18f, 0.22f);
-    [SerializeField] private Color selectedColor = new Color(0.17f, 0.35f, 0.36f);
+    [SerializeField] private ChoiceCardStyle cardStyle = new();
 
     private RunController run;
     private Action resolved;
@@ -119,7 +118,7 @@ public sealed class RewardSelectionUI : MonoBehaviour
         selectedIndex = index;
         claimButton.interactable = index >= 0;
         for (int i = 0; i < cards.Length; i++)
-            cards[i].image.color = i == index ? selectedColor : normalColor;
+            cardStyle.Apply(cards[i], i == index);
     }
 
     private void Claim()
@@ -147,9 +146,10 @@ public sealed class RewardSelectionUI : MonoBehaviour
             var item = offer.Equipment;
             var current = run.State.GetEquipment(item.Slot);
             icons[index].sprite = item.Icon;
-            details[index].text = $"{item.Slot}\n{EquipmentDisplayText.Modifiers(item)}\n\n" +
-                $"{(current == null ? "Current" : "Replaces")} {EquipmentDisplayText.Name(item.Slot, current)}\n" +
-                (current == null ? "" : EquipmentDisplayText.Modifiers(current));
+            details[index].text = $"<color=#B39A68>{item.Slot}</color>\n{EquipmentDisplayText.Modifiers(item)}\n\n" +
+                $"<color=#9CB6B0><b>{(current == null ? "Current" : "Replaces")}</b> " +
+                $"{EquipmentDisplayText.Name(item.Slot, current)}" +
+                (current == null ? "" : $"\n{EquipmentDisplayText.Modifiers(current)}") + "</color>";
             return;
         }
 
@@ -160,7 +160,7 @@ public sealed class RewardSelectionUI : MonoBehaviour
         badges[index].text = resource.ToUpperInvariant();
         details[index].text = $"Restore up to {offer.Amount} {resource}\n\n" +
             $"{resource} {currentValue}/{capacity} → {currentValue + recovered}/{capacity}\n" +
-            $"Actual recovery  +{recovered} {resource}";
+            $"<color=#B6E4D4>Actual recovery  +{recovered} {resource}</color>";
     }
 }
 

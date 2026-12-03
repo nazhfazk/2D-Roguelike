@@ -14,8 +14,7 @@ public sealed class RouteSelectionUI : MonoBehaviour
     [SerializeField] private Text confirmLabel;
     [SerializeField] private Text instructions;
     [SerializeField] private EventSystem eventSystem;
-    [SerializeField] private Color normalColor = new Color(0.08f, 0.18f, 0.22f);
-    [SerializeField] private Color selectedColor = new Color(0.14f, 0.40f, 0.43f);
+    [SerializeField] private ChoiceCardStyle cardStyle = new();
 
     private Action<int> confirmSelection;
     private Action<int> selectionChanged;
@@ -125,8 +124,8 @@ public sealed class RouteSelectionUI : MonoBehaviour
             return;
 
         selectedIndex = index;
-        leftButton.image.color = hasChoice && index == 0 ? selectedColor : normalColor;
-        rightButton.image.color = index == 1 ? selectedColor : normalColor;
+        cardStyle.Apply(leftButton, index == 0);
+        cardStyle.Apply(rightButton, index == 1);
         confirmButton.interactable = index >= 0;
         selectionChanged?.Invoke(index);
     }
@@ -143,15 +142,16 @@ public sealed class RouteSelectionUI : MonoBehaviour
         int currentAir = run.State.Air;
         int cost = run.GetTravelAirCost(option);
         int arrivalAir = Mathf.Max(0, currentAir - cost);
-        string details = $"{prefix}{definition.DisplayName}\n{definition.Type} · {option.Cost} travel\n" +
-            $"Cost {cost} Air · Arrival {arrivalAir} Air";
+        string travel = option.Cost == TravelCost.Risky ? "<color=#EF9D90>Risky travel</color>" : $"{option.Cost} travel";
+        string details = $"<color=#9CB6B0>{prefix}</color><size=30><b>{definition.DisplayName}</b></size>\n" +
+            $"{definition.Type} · {travel}\n<color=#9DCEE3>Cost {cost} Air · Arrival {arrivalAir} Air</color>";
         if (definition.Type == EncounterType.Supply)
         {
             int recovered = run.GetSupplyAirRecovery(arrivalAir);
             int afterClaim = arrivalAir + recovered;
-            details += $"\nClaim +{recovered} → {afterClaim} Air ({afterClaim - currentAir:+0;-0;0} net)";
+            details += $"\n<color=#9DCEE3>Claim +{recovered} → {afterClaim} Air ({afterClaim - currentAir:+0;-0;0} net)</color>";
             if (afterClaim == 0)
-                details += "\nDrowning on completion";
+                details += "\n<color=#EF9D90>Drowning on completion</color>";
             return details;
         }
 
@@ -159,8 +159,8 @@ public sealed class RouteSelectionUI : MonoBehaviour
             details += $"\n{definition.Description}";
         if (arrivalAir == 0)
             details += definition.Type == EncounterType.Event
-                ? "\nDrowning if Air stays at 0"
-                : "\nDrowning on completion";
+                ? "\n<color=#EF9D90>Drowning if Air stays at 0</color>"
+                : "\n<color=#EF9D90>Drowning on completion</color>";
         return details;
     }
 }

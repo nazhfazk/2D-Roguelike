@@ -14,8 +14,8 @@ public sealed class EventSelectionUI : MonoBehaviour
     [SerializeField] private Text[] choiceLabels;
     [SerializeField] private Button confirmButton;
     [SerializeField] private EventSystem eventSystem;
-    [SerializeField] private Color normalColor = new Color(0.08f, 0.18f, 0.22f);
-    [SerializeField] private Color selectedColor = new Color(0.17f, 0.35f, 0.36f);
+    [SerializeField] private ChoiceCardStyle cardStyle = new();
+    [SerializeField] private RectTransform illustrationFrame;
 
     private RunController run;
     private IReadOnlyList<EventChoice> choices;
@@ -23,6 +23,8 @@ public sealed class EventSelectionUI : MonoBehaviour
     private int selectedIndex;
     private int openedFrame;
     private bool previousNavigationEvents;
+    private Vector2 narrativePosition;
+    private Vector2 narrativeSize;
 
     internal void Show(RunController controller, Action onResolved)
     {
@@ -34,6 +36,7 @@ public sealed class EventSelectionUI : MonoBehaviour
         narrative.text = definition.EventNarrative;
         illustration.sprite = definition.EventIllustration;
         illustration.enabled = illustration.sprite != null;
+        LayoutNarrative(illustration.enabled);
         openedFrame = Time.frameCount;
         RefreshChoices();
         Select(-1);
@@ -49,6 +52,23 @@ public sealed class EventSelectionUI : MonoBehaviour
         run = null;
         choices = null;
         resolved = null;
+    }
+
+    private void LayoutNarrative(bool hasIllustration)
+    {
+        if (illustrationFrame == null)
+            return;
+
+        var rect = narrative.rectTransform;
+        if (narrativeSize == Vector2.zero)
+        {
+            narrativePosition = rect.anchoredPosition;
+            narrativeSize = rect.sizeDelta;
+        }
+        illustrationFrame.gameObject.SetActive(hasIllustration);
+        float reclaimed = hasIllustration ? 0f : illustrationFrame.sizeDelta.x + 24f;
+        rect.anchoredPosition = narrativePosition - Vector2.right * (reclaimed * .5f);
+        rect.sizeDelta = narrativeSize + Vector2.right * reclaimed;
     }
 
     private void OnEnable()
@@ -123,7 +143,7 @@ public sealed class EventSelectionUI : MonoBehaviour
         selectedIndex = index;
         confirmButton.interactable = index >= 0;
         for (int i = 0; i < choiceButtons.Length; i++)
-            choiceButtons[i].image.color = i == index ? selectedColor : normalColor;
+            cardStyle.Apply(choiceButtons[i], i == index, choiceButtons[i].interactable);
     }
 
     private void Confirm()
@@ -149,7 +169,7 @@ public sealed class EventSelectionUI : MonoBehaviour
             var choice = choices[i];
             var reason = EventResolver.GetUnavailableReason(state, choice);
             choiceButtons[i].interactable = reason == null;
-            var lines = new List<string> { $"{i + 1}. {choice.Label}" };
+            var lines = new List<string> { $"<size=28><b>{i + 1}. {choice.Label}</b></size>" };
             if (choice.AirCost > 0)
                 lines.Add($"Spend {choice.AirCost} Air");
             if (choice.HealthCost > 0)
@@ -171,7 +191,7 @@ public sealed class EventSelectionUI : MonoBehaviour
                     lines.Add($"Restore up to {choice.AirRecovery} Air");
                 if (choice.StaminaRecovery > 0)
                     lines.Add($"Restore up to {choice.StaminaRecovery} Stamina");
-                lines.Add(reason);
+                lines.Add($"<color=#EF9D90>{reason}</color>");
             }
             else
             {
@@ -183,9 +203,10 @@ public sealed class EventSelectionUI : MonoBehaviour
                 if (choice.StaminaRecovery > 0)
                     lines.Add(Recovery("Stamina", state.Stamina, state.MaxStamina, choice.StaminaRecovery));
                 if (airAfterCost == 0 && choice.AirRecovery == 0)
-                    lines.Add("0 Air · Drowning on completion");
+                    lines.Add("<color=#EF9D90>0 Air · Drowning on completion</color>");
             }
             choiceLabels[i].text = string.Join("\n", lines);
+            cardStyle.Apply(choiceButtons[i], i == selectedIndex, choiceButtons[i].interactable);
         }
     }
 
