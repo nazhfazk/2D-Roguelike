@@ -4,6 +4,7 @@ using UnityEngine.UI;
 public class PlayerResources : MonoBehaviour
 {
     [SerializeField] private PauseController pause;
+    [SerializeField] private SceneAudio sceneAudio;
     [SerializeField, Min(0f)] private float regenerationRate = 15f;
     [SerializeField, Min(0f)] private float regenerationDelay = 1f;
     [SerializeField] private Text healthLabel;
@@ -119,8 +120,13 @@ public class PlayerResources : MonoBehaviour
 
     internal void TakeEnemyCombatDamage(int baseDamage)
     {
-        if (combatActive)
-            TakeDamage(GetEnemyCombatDamage(baseDamage));
+        if (!combatActive)
+            return;
+
+        int previousHealth = Health;
+        TakeDamage(GetEnemyCombatDamage(baseDamage));
+        if (Health < previousHealth && sceneAudio != null)
+            sceneAudio.PlayDamage();
     }
 
     internal void DelayStaminaRegeneration()

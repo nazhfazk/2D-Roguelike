@@ -17,6 +17,7 @@ public class EnemyAttack : MonoBehaviour
 
     [SerializeField] private EnemyHealth enemy;
     [SerializeField] private PauseController pause;
+    [SerializeField] private SceneAudio sceneAudio;
     [SerializeField] private PlayerCombat player;
     [SerializeField] private PlayerResources resources;
     [SerializeField] private EnemyMotion motion;
@@ -168,6 +169,8 @@ public class EnemyAttack : MonoBehaviour
                 EnemyAttackType.RightSweep => "Right sweep incoming - dodge left",
                 _ => "Center slam incoming - dodge either side"
             });
+        if (sceneAudio != null)
+            sceneAudio.PlayTelegraph(definition);
     }
 
     private void BeginTelegraph(EnemyAttackType attack, float duration, string instruction)

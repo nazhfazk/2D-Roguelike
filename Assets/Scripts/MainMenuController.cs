@@ -10,6 +10,7 @@ public sealed class MainMenuController : MonoBehaviour
     private const string ExpeditionScenePath = "Assets/Scenes/CombatSlice.unity";
 
     [SerializeField] private EventSystem eventSystem;
+    [SerializeField] private SceneAudio sceneAudio;
     [SerializeField] private GameObject menu;
     [SerializeField] private GameObject instructions;
     [SerializeField] private Button startButton;
@@ -132,13 +133,19 @@ public sealed class MainMenuController : MonoBehaviour
     private void OpenInstructions()
     {
         if (CanAct && menu.activeSelf)
+        {
             ShowPanel(true, 1);
+            PlayClick();
+        }
     }
 
     private void CloseInstructions()
     {
         if (CanAct && instructions.activeSelf)
+        {
             ShowPanel(false, 1);
+            PlayClick();
+        }
     }
 
     private void StartExpedition()
@@ -147,6 +154,7 @@ public sealed class MainMenuController : MonoBehaviour
             return;
 
         loading = true;
+        PlayClick();
         foreach (var button in menuButtons)
             button.interactable = false;
         Time.timeScale = 1f;
@@ -158,10 +166,17 @@ public sealed class MainMenuController : MonoBehaviour
         if (!CanAct || !menu.activeSelf)
             return;
 
+        PlayClick();
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
         Application.Quit();
 #endif
+    }
+
+    private void PlayClick()
+    {
+        if (sceneAudio != null)
+            sceneAudio.PlayClick();
     }
 }

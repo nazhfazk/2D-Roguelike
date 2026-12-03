@@ -8,6 +8,7 @@ using UnityEngine.UI;
 public sealed class PauseController : MonoBehaviour
 {
     [SerializeField] private RunController run;
+    [SerializeField] private SceneAudio sceneAudio;
     [SerializeField] private EventSystem eventSystem;
     [SerializeField] private GameObject overlay;
     [SerializeField] private GameObject menu;
@@ -130,16 +131,22 @@ public sealed class PauseController : MonoBehaviour
         previousTimeScale = Time.timeScale;
         IsPaused = true;
         Time.timeScale = 0f;
+        if (sceneAudio != null)
+            sceneAudio.SetGameplayPaused(true);
         eventSystem.sendNavigationEvents = false;
         overlay.SetActive(true);
         Show(menu, menuButtons, resumeButton);
+        PlayClick();
         return true;
     }
 
     private void Resume()
     {
         if (CanAct && menu.activeSelf)
+        {
             ReleasePause();
+            PlayClick();
+        }
     }
 
     private void ReleasePause()
@@ -149,6 +156,8 @@ public sealed class PauseController : MonoBehaviour
         awaitingPointerRelease = !loading && Mouse.current?.leftButton.isPressed == true;
         IsPaused = false;
         Time.timeScale = loading ? 1f : previousTimeScale;
+        if (!loading && sceneAudio != null)
+            sceneAudio.SetGameplayPaused(false);
         if (overlay != null)
             overlay.SetActive(false);
         if (eventSystem != null)
@@ -166,6 +175,7 @@ public sealed class PauseController : MonoBehaviour
             return;
         returnButton = instructionsButton;
         Show(instructions, instructionButtons, backButton);
+        PlayClick();
     }
 
     private void AskRestart() => Ask(restartButton, gameObject.scene.path,
@@ -184,12 +194,16 @@ public sealed class PauseController : MonoBehaviour
         confirmationMessage.text = message;
         confirmLabel.text = action;
         Show(confirmation, confirmationButtons, cancelButton);
+        PlayClick();
     }
 
     private void ReturnToPause()
     {
         if (CanAct && !menu.activeSelf)
+        {
             Show(menu, menuButtons, returnButton);
+            PlayClick();
+        }
     }
 
     private void Show(GameObject panel, Button[] buttons, Button selected)
@@ -209,9 +223,16 @@ public sealed class PauseController : MonoBehaviour
         if (!CanAct || !confirmation.activeSelf)
             return;
         loading = true;
+        PlayClick();
         confirmButton.interactable = false;
         cancelButton.interactable = false;
         Time.timeScale = 1f;
         SceneManager.LoadSceneAsync(destination);
+    }
+
+    private void PlayClick()
+    {
+        if (sceneAudio != null)
+            sceneAudio.PlayClick();
     }
 }

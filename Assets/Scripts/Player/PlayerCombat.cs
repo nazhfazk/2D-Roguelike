@@ -14,6 +14,7 @@ public class PlayerCombat : MonoBehaviour
 
     [SerializeField] private InputActionAsset controls;
     [SerializeField] private PauseController pause;
+    [SerializeField] private SceneAudio sceneAudio;
     [SerializeField] private EnemyHealth enemy;
     [SerializeField] private PlayerResources resources;
     [SerializeField] private UnityEngine.UI.Text dodgeHint;
@@ -121,6 +122,8 @@ public class PlayerCombat : MonoBehaviour
         phaseStart = Time.time;
         nextAttackTime = phaseStart + EffectiveAttackInterval;
         resources.DelayStaminaRegeneration();
+        if (sceneAudio != null)
+            sceneAudio.PlayThrust();
     }
 
     private void OnDodge(InputAction.CallbackContext context)
@@ -149,6 +152,8 @@ public class PlayerCombat : MonoBehaviour
         dodgeHint.text = direction < 0f ? "Dodging left" : "Dodging right";
         dodgeLane = direction < 0f ? -1 : 1;
         LastDodgeStart = Time.time;
+        if (sceneAudio != null)
+            sceneAudio.PlayDodge();
     }
 
     private void Update()
@@ -218,7 +223,8 @@ public class PlayerCombat : MonoBehaviour
             return;
 
         int hitDamage = EffectiveAttackDamage;
-        if (enemyAttack != null && enemyAttack.TryConsumeCounter())
+        bool counter = enemyAttack != null && enemyAttack.TryConsumeCounter();
+        if (counter)
         {
             float multiplier = counterDamageMultiplier;
             if (float.IsNaN(multiplier) || float.IsInfinity(multiplier))
@@ -228,6 +234,9 @@ public class PlayerCombat : MonoBehaviour
             hitDamage = (int)Math.Min(int.MaxValue, Math.Round(scaled, MidpointRounding.AwayFromZero));
         }
 
+        int previousHealth = enemy.CurrentHealth;
         enemy.TakeDamage(hitDamage);
+        if (enemy.CurrentHealth < previousHealth && sceneAudio != null)
+            sceneAudio.PlayHit(counter);
     }
 }

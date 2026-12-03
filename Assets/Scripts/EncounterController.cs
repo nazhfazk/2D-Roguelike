@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public class EncounterController : MonoBehaviour
 {
     [SerializeField] private RunController runController;
+    [SerializeField] private SceneAudio sceneAudio;
     [SerializeField] private PlayerCombat playerCombat;
     [SerializeField] private PlayerResources playerResources;
     [SerializeField] private EnemyAttack enemyAttack;
@@ -70,7 +71,7 @@ public class EncounterController : MonoBehaviour
             ShowOutcome();
         else if (runController.Phase == RunController.RunPhase.NonCombatInteraction &&
             runController.CurrentOption.Definition.Type == EncounterType.Event)
-            eventSelection.Show(runController, ShowOutcome);
+            eventSelection.Show(runController, OnInteractionAccepted);
     }
 
     private void OnDisable()
@@ -157,7 +158,7 @@ public class EncounterController : MonoBehaviour
                 routeSelection.Hide();
                 ShowCorridor();
                 SetCombatPresentation(false);
-                rewardSelection.Show(runController, ShowOutcome);
+                rewardSelection.Show(runController, OnInteractionAccepted);
                 break;
             case RunController.RunPhase.AwaitingRouteSelection:
                 SetCombatPresentation(false);
@@ -202,6 +203,7 @@ public class EncounterController : MonoBehaviour
             return;
 
         loadingScene = true;
+        PlayClick();
         terminalOutcome.RestartButton.interactable = false;
         terminalOutcome.MainMenuButton.interactable = false;
         Time.timeScale = 1f;
@@ -229,13 +231,25 @@ public class EncounterController : MonoBehaviour
         {
             case RunController.RunPhase.NonCombatInteraction:
                 if (runController.CompleteInteraction(runController.State.StageIndex))
-                    ShowOutcome();
+                    OnInteractionAccepted();
                 break;
             case RunController.RunPhase.AwaitingEventOutcome:
                 if (runController.TryAcknowledgeEventOutcome())
-                    ShowOutcome();
+                    OnInteractionAccepted();
                 break;
         }
+    }
+
+    private void OnInteractionAccepted()
+    {
+        PlayClick();
+        ShowOutcome();
+    }
+
+    private void PlayClick()
+    {
+        if (sceneAudio != null)
+            sceneAudio.PlayClick();
     }
 
     private void SelectOption(int index)
@@ -245,6 +259,7 @@ public class EncounterController : MonoBehaviour
             index < 0 || index >= options.Count || !runController.TrySelectNextOption(options[index]))
             return;
 
+        PlayClick();
         BeginTraversal();
     }
 
@@ -386,7 +401,7 @@ public class EncounterController : MonoBehaviour
             else
             {
                 outcomePanel.SetActive(false);
-                eventSelection.Show(runController, ShowOutcome);
+                eventSelection.Show(runController, OnInteractionAccepted);
             }
             return;
         }
