@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,6 +13,7 @@ public class PlayerCombat : MonoBehaviour
     }
 
     [SerializeField] private InputActionAsset controls;
+    [SerializeField] private PauseController pause;
     [SerializeField] private EnemyHealth enemy;
     [SerializeField] private PlayerResources resources;
     [SerializeField] private UnityEngine.UI.Text dodgeHint;
@@ -31,6 +33,7 @@ public class PlayerCombat : MonoBehaviour
     private InputAction attack;
     private InputAction dodge;
     private InputAction dodgeDirection;
+    private readonly List<(bool IsDodge, float Direction)> pendingInput = new(2);
     private EnemyAttack enemyAttack;
     private AttackPhase phase;
     private Vector3 restPosition;
@@ -79,6 +82,7 @@ public class PlayerCombat : MonoBehaviour
 
     internal void ResetForEncounter()
     {
+        pendingInput.Clear();
         phase = AttackPhase.Ready;
         phaseStart = 0f;
         nextAttackTime = 0f;
@@ -104,6 +108,12 @@ public class PlayerCombat : MonoBehaviour
 
     private void OnAttack(InputAction.CallbackContext context)
     {
+        if (pause == null || !pause.BlocksGameplayInput)
+            pendingInput.Add((false, 0f));
+    }
+
+    private void StartAttack()
+    {
         if (!CanAct() || Time.time < nextAttackTime)
             return;
 
@@ -115,10 +125,15 @@ public class PlayerCombat : MonoBehaviour
 
     private void OnDodge(InputAction.CallbackContext context)
     {
+        if (pause == null || !pause.BlocksGameplay)
+            pendingInput.Add((true, dodgeDirection.ReadValue<float>()));
+    }
+
+    private void StartDodge(float direction)
+    {
         if (!CanAct())
             return;
 
-        float direction = dodgeDirection.ReadValue<float>();
         if (Mathf.Approximately(direction, 0f))
         {
             dodgeHint.text = "Hold A or D, then press Space";
@@ -138,6 +153,22 @@ public class PlayerCombat : MonoBehaviour
 
     private void Update()
     {
+        // The Input System invokes callbacks before PauseController can process Escape.
+        if (pause != null && pause.BlocksGameplay)
+        {
+            pendingInput.Clear();
+            return;
+        }
+
+        foreach (var input in pendingInput)
+        {
+            if (input.IsDodge)
+                StartDodge(input.Direction);
+            else
+                StartAttack();
+        }
+        pendingInput.Clear();
+
         if (dodgeLane != 0)
         {
             float progress = Mathf.Clamp01((Time.time - LastDodgeStart) / dodgeWindow);

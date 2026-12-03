@@ -78,7 +78,7 @@ public sealed class RewardSelectionUI : MonoBehaviour
     private void Update()
     {
         var keyboard = Keyboard.current;
-        if (keyboard == null || Time.frameCount == openedFrame)
+        if (keyboard == null || Time.frameCount == openedFrame || run?.BlocksGameplayInput == true)
             return;
 
         if (keyboard.aKey.wasPressedThisFrame)
@@ -113,7 +113,7 @@ public sealed class RewardSelectionUI : MonoBehaviour
 
     private void Select(int index)
     {
-        if (offers == null || index >= offers.Count)
+        if (offers == null || index >= offers.Count || run?.BlocksGameplayInput == true)
             return;
 
         selectedIndex = index;

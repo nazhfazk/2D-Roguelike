@@ -103,6 +103,9 @@ public class EncounterController : MonoBehaviour
     // Read both health values after attack resolution so simultaneous zero HP favors defeat.
     private void LateUpdate()
     {
+        if (runController.BlocksGameplay)
+            return;
+
         if (runController.Phase == RunController.RunPhase.Preparing)
         {
             if (arrivalFrame >= 0 && Time.frameCount >= arrivalFrame)
@@ -217,7 +220,7 @@ public class EncounterController : MonoBehaviour
 
     private void OnOutcomeAction()
     {
-        if (!retryButton.interactable)
+        if (runController.BlocksGameplayInput || !retryButton.interactable)
             return;
         if (runController.EventOutcome != null && Time.frameCount == eventOutcomeFrame)
             return;

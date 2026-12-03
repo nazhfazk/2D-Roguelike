@@ -1609,7 +1609,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 568, y: -423}
-  m_SizeDelta: {x: 479, y: 120}
+  m_SizeDelta: {x: 479, y: 149}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &879492515
 MonoBehaviour:
@@ -1645,7 +1645,8 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "A/D \xB7 Routes, rewards and event choices\nW/S \xB7 Event choices\n1\u20133
-    \xB7 Rewards and event choices\nE/Enter \xB7 Confirm   \u2022   Mouse supported"
+    \xB7 Rewards and event choices\nE/Enter \xB7 Confirm   \u2022   Mouse supported\nEsc
+    \xB7 Pause during an expedition"
 --- !u!222 &879492516
 CanvasRenderer:
   m_ObjectHideFlags: 0

@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 public class PlayerResources : MonoBehaviour
 {
+    [SerializeField] private PauseController pause;
     [SerializeField, Min(0f)] private float regenerationRate = 15f;
     [SerializeField, Min(0f)] private float regenerationDelay = 1f;
     [SerializeField] private Text healthLabel;
@@ -141,7 +142,8 @@ public class PlayerResources : MonoBehaviour
 
     private void Update()
     {
-        if (!combatActive || IsDefeated || Stamina >= run.MaxStamina || Time.time <= regenerateAt)
+        if ((pause != null && pause.BlocksGameplay) || !combatActive || IsDefeated ||
+            Stamina >= run.MaxStamina || Time.time <= regenerateAt)
             return;
 
         float elapsed = Mathf.Min(Time.deltaTime, Time.time - regenerateAt);

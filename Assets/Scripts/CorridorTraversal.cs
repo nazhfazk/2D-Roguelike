@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 public class CorridorTraversal : MonoBehaviour
 {
+    [SerializeField] private PauseController pause;
     [SerializeField] private Transform corridor;
     [SerializeField] private SpriteRenderer distantWall;
     [SerializeField] private Sprite alternateWall;
@@ -106,6 +107,9 @@ public class CorridorTraversal : MonoBehaviour
 
     private void Update()
     {
+        if (pause != null && pause.BlocksGameplay)
+            return;
+
         if (!moving)
         {
             if (sandboxKeyboardTest && Keyboard.current?.wKey.wasPressedThisFrame == true)

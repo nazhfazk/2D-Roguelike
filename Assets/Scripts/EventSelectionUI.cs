@@ -74,7 +74,7 @@ public sealed class EventSelectionUI : MonoBehaviour
     private void Update()
     {
         var keyboard = Keyboard.current;
-        if (keyboard == null || Time.frameCount == openedFrame)
+        if (keyboard == null || Time.frameCount == openedFrame || run?.BlocksGameplayInput == true)
             return;
 
         if (keyboard.aKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame)
@@ -117,7 +117,7 @@ public sealed class EventSelectionUI : MonoBehaviour
 
     private void Select(int index)
     {
-        if (index >= 0 && !choiceButtons[index].interactable)
+        if (run?.BlocksGameplayInput == true || (index >= 0 && !choiceButtons[index].interactable))
             return;
 
         selectedIndex = index;
@@ -128,7 +128,7 @@ public sealed class EventSelectionUI : MonoBehaviour
 
     private void Confirm()
     {
-        if (Time.frameCount == openedFrame || run == null || selectedIndex < 0)
+        if (Time.frameCount == openedFrame || run == null || run.BlocksGameplayInput || selectedIndex < 0)
             return;
 
         if (run.TryResolveEvent(choices[selectedIndex]))

@@ -20,6 +20,7 @@ public class RunController : MonoBehaviour
     }
 
     [SerializeField] private PlayerResources playerResources;
+    [SerializeField] private PauseController pause;
     [SerializeField] private EncounterDefinition[] routeCatalog;
     [SerializeField] private EquipmentDefinition[] equipmentCatalog;
     [SerializeField, Min(1)] private int medicalSalvageRecovery = 20;
@@ -39,6 +40,8 @@ public class RunController : MonoBehaviour
     public ExpeditionRoute Route { get; private set; }
     public RouteOption CurrentOption { get; private set; }
     public RunPhase Phase { get; private set; }
+    internal bool BlocksGameplay => pause != null && pause.BlocksGameplay;
+    internal bool BlocksGameplayInput => pause != null && pause.BlocksGameplayInput;
     public int SupplyAirRecovery => supplyAirRecovery;
     internal int GetSupplyAirRecovery(int arrivalAir) => Math.Min(supplyAirRecovery, State.MaxAir - arrivalAir);
     public string EventOutcome { get; private set; }
@@ -155,7 +158,7 @@ public class RunController : MonoBehaviour
         return true;
     }
 
-    private bool CanResolveReward() => isActiveAndEnabled && playerResources.isActiveAndEnabled &&
+    private bool CanResolveReward() => !BlocksGameplayInput && isActiveAndEnabled && playerResources.isActiveAndEnabled &&
         Phase == RunPhase.AwaitingRewardSelection && PendingRewards.Count > 0 && !playerResources.IsDefeated;
 
     internal bool CompleteCombat(int encounterId)
@@ -165,7 +168,7 @@ public class RunController : MonoBehaviour
 
     internal bool CompleteInteraction(int encounterId)
     {
-        if (Phase != RunPhase.NonCombatInteraction || CurrentOption.Definition.Type != EncounterType.Supply)
+        if (BlocksGameplayInput || Phase != RunPhase.NonCombatInteraction || CurrentOption.Definition.Type != EncounterType.Supply)
             return false;
 
         return CompleteEncounter(encounterId, supplyAirRecovery);
@@ -173,7 +176,7 @@ public class RunController : MonoBehaviour
 
     public bool TryResolveEvent(EventChoice choice)
     {
-        if (!isActiveAndEnabled || Phase != RunPhase.NonCombatInteraction || choice == null ||
+        if (BlocksGameplayInput || !isActiveAndEnabled || Phase != RunPhase.NonCombatInteraction || choice == null ||
             CurrentOption.Definition.Type != EncounterType.Event || CurrentOption.DestinationStage != State.StageIndex ||
             playerResources.IsCombatActive || !CurrentOption.Definition.EventChoices.Contains(choice) ||
             EventResolver.GetUnavailableReason(State, choice) != null ||
@@ -205,7 +208,7 @@ public class RunController : MonoBehaviour
 
     public bool TryAcknowledgeEventOutcome()
     {
-        if (!isActiveAndEnabled || !playerResources.isActiveAndEnabled || playerResources.IsDefeated ||
+        if (BlocksGameplayInput || !isActiveAndEnabled || !playerResources.isActiveAndEnabled || playerResources.IsDefeated ||
             Phase != RunPhase.AwaitingEventOutcome || EventOutcome == null)
             return false;
 
@@ -250,7 +253,7 @@ public class RunController : MonoBehaviour
 
     public bool TrySelectNextOption(RouteOption option)
     {
-        if (option == null || option.DestinationStage != State.StageIndex + 1 ||
+        if (BlocksGameplayInput || option == null || option.DestinationStage != State.StageIndex + 1 ||
             !NextOptions.Contains(option))
             return false;
 

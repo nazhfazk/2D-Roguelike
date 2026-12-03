@@ -16,6 +16,7 @@ public class EnemyAttack : MonoBehaviour
     }
 
     [SerializeField] private EnemyHealth enemy;
+    [SerializeField] private PauseController pause;
     [SerializeField] private PlayerCombat player;
     [SerializeField] private PlayerResources resources;
     [SerializeField] private EnemyMotion motion;
@@ -97,7 +98,7 @@ public class EnemyAttack : MonoBehaviour
     // Resolve after player Updates so a lethal harpoon impact can stop a same-frame strike.
     private void LateUpdate()
     {
-        if (definition == null || !resources.IsCombatActive || !enemy.isActiveAndEnabled ||
+        if ((pause != null && pause.BlocksGameplay) || definition == null || !resources.IsCombatActive || !enemy.isActiveAndEnabled ||
             enemy.IsDefeated || resources.IsDefeated)
             return;
 

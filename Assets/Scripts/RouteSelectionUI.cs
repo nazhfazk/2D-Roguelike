@@ -104,7 +104,7 @@ public sealed class RouteSelectionUI : MonoBehaviour
     private void Update()
     {
         var keyboard = Keyboard.current;
-        if (keyboard == null || Time.frameCount == openedFrame)
+        if (keyboard == null || Time.frameCount == openedFrame || displayedRun?.BlocksGameplayInput == true)
             return;
 
         if (hasChoice && keyboard.aKey.wasPressedThisFrame)
@@ -121,6 +121,9 @@ public sealed class RouteSelectionUI : MonoBehaviour
 
     private void Select(int index)
     {
+        if (displayedRun?.BlocksGameplayInput == true)
+            return;
+
         selectedIndex = index;
         leftButton.image.color = hasChoice && index == 0 ? selectedColor : normalColor;
         rightButton.image.color = index == 1 ? selectedColor : normalColor;
@@ -130,7 +133,7 @@ public sealed class RouteSelectionUI : MonoBehaviour
 
     private void Confirm()
     {
-        if (selectedIndex >= 0 && Time.frameCount != openedFrame)
+        if (selectedIndex >= 0 && Time.frameCount != openedFrame && displayedRun?.BlocksGameplayInput != true)
             confirmSelection?.Invoke(selectedIndex);
     }
 
