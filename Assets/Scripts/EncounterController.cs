@@ -157,7 +157,7 @@ public class EncounterController : MonoBehaviour
                 }
                 break;
             case RunController.RunPhase.ExpeditionComplete:
-                ShowPanel("Expedition test complete\nBell-Warden stand-in cleared", "Retry");
+                ShowPanel($"Expedition Complete\n{runController.CurrentOption.Definition.DisplayName} Defeated", "Retry");
                 break;
             case RunController.RunPhase.Defeat:
                 if (runController.EventOutcome != null)
@@ -337,9 +337,7 @@ public class EncounterController : MonoBehaviour
         if (!runController.BeginPreparedEncounter())
             return;
 
-        string encounterName = definition.Type == EncounterType.Boss
-            ? $"{definition.DisplayName} (stand-in)" : definition.DisplayName;
-        stageLabel.text = $"Stage {runController.State.StageIndex}/{runController.Route.Stages.Count} - {encounterName}";
+        stageLabel.text = $"Stage {runController.State.StageIndex}/{runController.Route.Stages.Count} - {definition.DisplayName}";
 
         if (!combat)
         {

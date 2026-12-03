@@ -137,9 +137,7 @@ public sealed class RouteSelectionUI : MonoBehaviour
     private static string Describe(RunController run, RouteOption option, string prefix)
     {
         var definition = option.Definition;
-        string name = definition.Type == EncounterType.Boss
-            ? $"{definition.DisplayName} (stand-in)" : definition.DisplayName;
-        string details = $"{prefix}{name}\n{definition.Type} · {option.Cost} travel · {run.GetTravelAirCost(option)} Air";
+        string details = $"{prefix}{definition.DisplayName}\n{definition.Type} · {option.Cost} travel · {run.GetTravelAirCost(option)} Air";
         if (!string.IsNullOrWhiteSpace(definition.Description))
             details += $"\n\n{definition.Description}";
         if (definition.Type == EncounterType.Supply)

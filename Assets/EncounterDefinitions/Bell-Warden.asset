@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Bell-Warden
   m_EditorClassIdentifier: 
   id: bell-warden
-  displayName: Bell-Warden
+  displayName: The Bell-Warden
   type: 3
   riskyTravel: 0
   description: Fixed final guardian.
-  enemy: {fileID: 11400000, guid: b7606da9539440f4493be273729fc0a7, type: 2}
+  enemy: {fileID: 11400000, guid: dc7281bddb07c8c439071990cc71f96d, type: 2}
   eventNarrative: 
   eventIllustration: {fileID: 0}
   eventChoices: []
