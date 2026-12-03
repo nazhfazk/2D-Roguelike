@@ -21,9 +21,10 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private Vector3 thrustOffset = new Vector3(-1.45f, 0.85f, 0f);
     [SerializeField, Min(0.01f)] private float dodgeWindow = 0.4f;
     [SerializeField, Min(1)] private int dodgeCost = 25;
-    [SerializeField, Min(0f)] private float dodgeDistance = 1.2f;
+    [SerializeField, Min(0f)] private float weaponDodgeDistance = 0.15f;
+    [SerializeField, Min(0f)] private float weaponDodgeDip = 0.45f;
     [SerializeField] private Transform dodgeCamera;
-    [SerializeField, Min(0f)] private float cameraDodgeDistance = 0.32f;
+    [SerializeField, Min(0f)] private float cameraDodgeDistance = 0.85f;
 
     private InputAction attack;
     private InputAction dodge;
@@ -77,6 +78,11 @@ public class PlayerCombat : MonoBehaviour
         nextAttackTime = 0f;
         dodgeLane = 0;
         LastDodgeStart = float.NegativeInfinity;
+        RestoreDodgePose();
+    }
+
+    private void RestoreDodgePose()
+    {
         transform.localPosition = restPosition;
         if (dodgeCamera != null)
             dodgeCamera.localPosition = cameraRestPosition;
@@ -128,15 +134,20 @@ public class PlayerCombat : MonoBehaviour
         if (dodgeLane != 0)
         {
             float progress = Mathf.Clamp01((Time.time - LastDodgeStart) / dodgeWindow);
-            Vector3 direction = Vector3.right * (dodgeLane * Mathf.Sin(progress * Mathf.PI));
-            transform.localPosition = restPosition + direction * dodgeDistance;
-            dodgeCamera.localPosition = cameraRestPosition + direction * cameraDodgeDistance;
             if (progress >= 1f)
             {
                 dodgeLane = 0;
-                transform.localPosition = restPosition;
-                dodgeCamera.localPosition = cameraRestPosition;
-                dodgeHint.text = "";
+                RestoreDodgePose();
+            }
+            else
+            {
+                float amount = Mathf.Sin(progress * Mathf.PI);
+                Vector3 direction = Vector3.right * (dodgeLane * amount);
+                Vector3 cameraOffset = direction * cameraDodgeDistance;
+                dodgeCamera.localPosition = cameraRestPosition + cameraOffset;
+                // The harpoon and camera have separate, world-aligned parents in CombatSlice.
+                transform.localPosition = restPosition + cameraOffset + direction * weaponDodgeDistance
+                    + Vector3.down * (amount * weaponDodgeDip);
             }
             return;
         }

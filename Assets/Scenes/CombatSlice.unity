@@ -1769,9 +1769,10 @@ MonoBehaviour:
   thrustOffset: {x: -1.45, y: 0.85, z: 0}
   dodgeWindow: 0.4
   dodgeCost: 25
-  dodgeDistance: 1.2
+  weaponDodgeDistance: 0.15
+  weaponDodgeDip: 0.45
   dodgeCamera: {fileID: 1403740519}
-  cameraDodgeDistance: 0.32
+  cameraDodgeDistance: 0.85
 --- !u!114 &284738318
 MonoBehaviour:
   m_ObjectHideFlags: 0
