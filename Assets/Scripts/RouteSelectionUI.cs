@@ -46,7 +46,7 @@ public sealed class RouteSelectionUI : MonoBehaviour
         leftButton.interactable = hasChoice;
         confirmLabel.text = hasChoice ? "Confirm" : "Continue";
         instructions.text = hasChoice
-            ? "Choose with A / D or click. Confirm with E / Enter or click Confirm."
+            ? "A/D or click to select · E/Enter to confirm"
             : "Press E / Enter or click Continue.";
         Select(hasChoice ? -1 : 0);
         eventSystem.SetSelectedGameObject(null);
@@ -137,11 +137,27 @@ public sealed class RouteSelectionUI : MonoBehaviour
     private static string Describe(RunController run, RouteOption option, string prefix)
     {
         var definition = option.Definition;
-        string details = $"{prefix}{definition.DisplayName}\n{definition.Type} · {option.Cost} travel · {run.GetTravelAirCost(option)} Air";
-        if (!string.IsNullOrWhiteSpace(definition.Description))
-            details += $"\n\n{definition.Description}";
+        int currentAir = run.State.Air;
+        int cost = run.GetTravelAirCost(option);
+        int arrivalAir = Mathf.Max(0, currentAir - cost);
+        string details = $"{prefix}{definition.DisplayName}\n{definition.Type} · {option.Cost} travel\n" +
+            $"Cost {cost} Air · Arrival {arrivalAir} Air";
         if (definition.Type == EncounterType.Supply)
-            details += $"\nRestore up to {run.SupplyAirRecovery} Air.";
+        {
+            int recovered = run.GetSupplyAirRecovery(arrivalAir);
+            int afterClaim = arrivalAir + recovered;
+            details += $"\nClaim +{recovered} → {afterClaim} Air ({afterClaim - currentAir:+0;-0;0} net)";
+            if (afterClaim == 0)
+                details += "\nDrowning on completion";
+            return details;
+        }
+
+        if (!string.IsNullOrWhiteSpace(definition.Description))
+            details += $"\n{definition.Description}";
+        if (arrivalAir == 0)
+            details += definition.Type == EncounterType.Event
+                ? "\nDrowning if Air stays at 0"
+                : "\nDrowning on completion";
         return details;
     }
 }

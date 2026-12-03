@@ -40,6 +40,7 @@ public class RunController : MonoBehaviour
     public RouteOption CurrentOption { get; private set; }
     public RunPhase Phase { get; private set; }
     public int SupplyAirRecovery => supplyAirRecovery;
+    internal int GetSupplyAirRecovery(int arrivalAir) => Math.Min(supplyAirRecovery, State.MaxAir - arrivalAir);
     public string EventOutcome { get; private set; }
     public string DefeatReason { get; private set; }
     public IReadOnlyList<RewardOffer> PendingRewards { get; private set; } = Array.Empty<RewardOffer>();

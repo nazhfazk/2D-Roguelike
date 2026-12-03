@@ -81,6 +81,11 @@ public sealed class RewardSelectionUI : MonoBehaviour
         if (keyboard == null || Time.frameCount == openedFrame)
             return;
 
+        if (keyboard.aKey.wasPressedThisFrame)
+            MoveSelection(-1);
+        else if (keyboard.dKey.wasPressedThisFrame)
+            MoveSelection(1);
+
         if (keyboard.digit1Key.wasPressedThisFrame)
             SelectFirst();
         if (keyboard.digit2Key.wasPressedThisFrame)
@@ -95,6 +100,16 @@ public sealed class RewardSelectionUI : MonoBehaviour
     private void SelectFirst() => Select(0);
     private void SelectSecond() => Select(1);
     private void SelectThird() => Select(2);
+
+    private void MoveSelection(int direction)
+    {
+        if (offers == null || offers.Count == 0)
+            return;
+
+        int count = offers.Count;
+        int start = selectedIndex < 0 && direction < 0 ? 0 : selectedIndex;
+        Select((start + direction + count) % count);
+    }
 
     private void Select(int index)
     {

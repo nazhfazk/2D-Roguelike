@@ -1924,10 +1924,10 @@ MonoBehaviour:
   enemy: {fileID: 2057757635}
   resources: {fileID: 284738318}
   dodgeHint: {fileID: 278437485}
-  damage: 20
-  windUp: 0.12
-  recovery: 0.25
-  attackInterval: 0.6
+  damage: 15
+  windUp: 0.15
+  recovery: 0.35
+  attackInterval: 0.8
   thrustOffset: {x: -1.45, y: 0.85, z: 0}
   dodgeWindow: 0.4
   dodgeCost: 25
@@ -1947,7 +1947,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bb31f99bacc51645a922280535dddef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  regenerationRate: 15
+  regenerationRate: 9
   regenerationDelay: 1
   healthLabel: {fileID: 1514544725}
   healthFill: {fileID: 905541368}
@@ -6538,7 +6538,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Click a choice or press 1 / 2 / 3. Confirm with E / Enter.
+  m_Text: A/D, W/S, 1-3 or click to select. E/Enter to confirm.
 --- !u!222 &996221737
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -7394,7 +7394,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Click a card or press 1 / 2 / 3. Claim with E / Enter, or skip.
+  m_Text: A/D, 1-3 or click to select. E/Enter to claim.
 --- !u!222 &1114817273
 CanvasRenderer:
   m_ObjectHideFlags: 0

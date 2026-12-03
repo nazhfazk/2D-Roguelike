@@ -121,6 +121,14 @@ public class PlayerResources : MonoBehaviour
             TakeDamage(GetEnemyCombatDamage(baseDamage));
     }
 
+    internal void DelayStaminaRegeneration()
+    {
+        if (!isActiveAndEnabled || !combatActive || IsDefeated)
+            return;
+
+        regenerateAt = Time.time + regenerationDelay;
+    }
+
     public bool TrySpendStamina(int cost)
     {
         if (!isActiveAndEnabled || !combatActive || IsDefeated || !run.TrySpendStamina(cost))

@@ -365,7 +365,11 @@ public class EncounterController : MonoBehaviour
         {
             SetCombatPresentation(false);
             if (definition.Type == EncounterType.Supply)
-                ShowPanel($"{definition.DisplayName}\nRestore up to {runController.SupplyAirRecovery} Air.", "Claim Supply");
+            {
+                int air = runController.State.Air;
+                int recovered = runController.GetSupplyAirRecovery(air);
+                ShowPanel($"{definition.DisplayName}\nAir {air} → {air + recovered} (+{recovered})", "Claim Supply");
+            }
             else
             {
                 outcomePanel.SetActive(false);

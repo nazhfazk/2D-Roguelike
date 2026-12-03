@@ -77,6 +77,11 @@ public sealed class EventSelectionUI : MonoBehaviour
         if (keyboard == null || Time.frameCount == openedFrame)
             return;
 
+        if (keyboard.aKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame)
+            MoveSelection(-1);
+        else if (keyboard.dKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame)
+            MoveSelection(1);
+
         if (keyboard.digit1Key.wasPressedThisFrame)
             SelectFirst();
         if (keyboard.digit2Key.wasPressedThisFrame)
@@ -91,6 +96,24 @@ public sealed class EventSelectionUI : MonoBehaviour
     private void SelectFirst() => Select(0);
     private void SelectSecond() => Select(1);
     private void SelectThird() => Select(2);
+
+    private void MoveSelection(int direction)
+    {
+        if (choices == null)
+            return;
+
+        int count = choices.Count;
+        int index = selectedIndex < 0 && direction < 0 ? 0 : selectedIndex;
+        for (int step = 0; step < count; step++)
+        {
+            index = (index + direction + count) % count;
+            if (choiceButtons[index].interactable)
+            {
+                Select(index);
+                return;
+            }
+        }
+    }
 
     private void Select(int index)
     {
@@ -133,25 +156,42 @@ public sealed class EventSelectionUI : MonoBehaviour
                 lines.Add($"Sacrifice {choice.HealthCost} HP");
             if (choice.Kind == EventChoiceKind.LockerRisk)
             {
-                lines.Add($"{choice.SuccessChance * 100f:0.##}% chance of equipment salvage");
-                lines.Add($"{(1f - choice.SuccessChance) * 100f:0.##}% chance of losing {choice.FailureDamage} HP");
+                lines.Add($"{choice.SuccessChance * 100f:0.##}% equipment salvage if you survive");
+                lines.Add($"{(1f - choice.SuccessChance) * 100f:0.##}% lose {choice.FailureDamage} HP");
             }
             if (choice.Kind == EventChoiceKind.EquipmentSalvage)
                 lines.Add("Equipment salvage if you survive");
             if (choice.Kind == EventChoiceKind.Leave)
                 lines.Add("No additional cost");
-            if (choice.HealthRecovery > 0)
-                lines.Add(Recovery("HP", choice.HealthRecovery, state.MaxHealth - state.Health + choice.HealthCost));
-            if (choice.AirRecovery > 0)
-                lines.Add(Recovery("Air", choice.AirRecovery, state.MaxAir - state.Air + choice.AirCost));
-            if (choice.StaminaRecovery > 0)
-                lines.Add(Recovery("Stamina", choice.StaminaRecovery, state.MaxStamina - state.Stamina));
             if (reason != null)
+            {
+                if (choice.HealthRecovery > 0)
+                    lines.Add($"Restore up to {choice.HealthRecovery} HP");
+                if (choice.AirRecovery > 0)
+                    lines.Add($"Restore up to {choice.AirRecovery} Air");
+                if (choice.StaminaRecovery > 0)
+                    lines.Add($"Restore up to {choice.StaminaRecovery} Stamina");
                 lines.Add(reason);
+            }
+            else
+            {
+                int airAfterCost = state.Air - choice.AirCost;
+                if (choice.HealthRecovery > 0)
+                    lines.Add(Recovery("HP", state.Health - choice.HealthCost, state.MaxHealth, choice.HealthRecovery));
+                if (choice.AirRecovery > 0)
+                    lines.Add(Recovery("Air", airAfterCost, state.MaxAir, choice.AirRecovery));
+                if (choice.StaminaRecovery > 0)
+                    lines.Add(Recovery("Stamina", state.Stamina, state.MaxStamina, choice.StaminaRecovery));
+                if (airAfterCost == 0 && choice.AirRecovery == 0)
+                    lines.Add("0 Air · Drowning on completion");
+            }
             choiceLabels[i].text = string.Join("\n", lines);
         }
     }
 
-    private static string Recovery(string resource, int maximum, float capacity) =>
-        $"Recover up to {maximum} {resource} (+{Mathf.Min(maximum, capacity):0.#} now)";
+    private static string Recovery(string resource, float current, float maximum, int amount)
+    {
+        float recovered = Mathf.Min(amount, maximum - current);
+        return $"{resource} {current:0.#} → {current + recovered:0.#} (+{recovered:0.#})";
+    }
 }

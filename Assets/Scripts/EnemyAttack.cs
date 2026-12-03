@@ -4,6 +4,9 @@ using UnityEngine.UI;
 
 public class EnemyAttack : MonoBehaviour
 {
+    private const string CounterReadyText = "<color=#B6E4D4>COUNTER READY</color>";
+    private const string CounterHitText = "<color=#B6E4D4>COUNTER!</color>";
+
     private enum Phase
     {
         Idle,
@@ -29,6 +32,7 @@ public class EnemyAttack : MonoBehaviour
     private float telegraphStart;
     private float impactTime;
     private bool watchForLateDodge;
+    private bool counterReady;
     private IReadOnlyList<EnemyAttackType> sequence;
     private int sequenceIndex;
     private EnemyAttackType currentAttack;
@@ -45,6 +49,7 @@ public class EnemyAttack : MonoBehaviour
 
     internal void PrepareEncounter()
     {
+        ClearCounter();
         sequenceIndex = 0;
         currentAttack = sequence[0];
         watchForLateDodge = false;
@@ -52,6 +57,27 @@ public class EnemyAttack : MonoBehaviour
         impactTime = 0f;
         EnterIdle();
     }
+
+    internal bool TryConsumeCounter()
+    {
+        // Player impacts resolve before LateUpdate updates the enemy phase.
+        if (!counterReady || !isActiveAndEnabled || !player.isActiveAndEnabled ||
+            !enemy.isActiveAndEnabled || enemy.IsDefeated || resources.IsDefeated || Time.time >= deadline)
+            return false;
+
+        counterReady = false;
+        resultLabel.text = CounterHitText;
+        return true;
+    }
+
+    internal void ClearCounter()
+    {
+        if (resultLabel != null && (counterReady || resultLabel.text == CounterHitText))
+            resultLabel.text = "";
+        counterReady = false;
+    }
+
+    private void OnDisable() => ClearCounter();
 
     // Resolve after player Updates so a lethal harpoon impact can stop a same-frame strike.
     private void LateUpdate()
@@ -75,7 +101,9 @@ public class EnemyAttack : MonoBehaviour
                 break;
             case Phase.Attack:
                 phase = Phase.Recovery;
-                phaseLabel.text = "Recovery - counterattack now";
+                phaseLabel.text = "Recovery";
+                if (counterReady && Time.time >= deadline)
+                    ClearCounter();
                 PresentRecovery();
                 break;
             case Phase.Recovery:
@@ -98,17 +126,20 @@ public class EnemyAttack : MonoBehaviour
 
     private void EnterIdle()
     {
+        counterReady = false;
         phase = Phase.Idle;
         idleStart = Time.time;
         deadline = idleStart + definition.IdleDuration;
         motion.ResetPose();
         phaseLabel.text = "";
-        resultLabel.text = "";
+        if (resultLabel.text != CounterHitText)
+            resultLabel.text = "";
         ClearWarnings();
     }
 
     private void BeginTelegraph()
     {
+        resultLabel.text = "";
         phase = Phase.Telegraph;
         telegraphStart = Time.time;
         deadline = telegraphStart + definition.TelegraphDuration;
@@ -169,9 +200,10 @@ public class EnemyAttack : MonoBehaviour
             EnemyAttackType.CenterSlam => lane != 0,
             _ => false
         };
+        counterReady = dodged && player.isActiveAndEnabled;
         if (dodged)
         {
-            resultLabel.text = "Dodged - safe lane at impact";
+            resultLabel.text = counterReady ? CounterReadyText : "Dodged - safe lane at impact";
             watchForLateDodge = false;
         }
         else

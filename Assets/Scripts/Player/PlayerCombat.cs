@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,6 +16,7 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private PlayerResources resources;
     [SerializeField] private UnityEngine.UI.Text dodgeHint;
     [SerializeField, Min(1)] private int damage = 20;
+    [SerializeField, Min(1f)] private float counterDamageMultiplier = 2f;
     [SerializeField, Min(0.01f)] private float windUp = 0.12f;
     [SerializeField, Min(0.01f)] private float recovery = 0.25f;
     [SerializeField, Min(0f)] private float attackInterval = 0.6f;
@@ -29,6 +31,7 @@ public class PlayerCombat : MonoBehaviour
     private InputAction attack;
     private InputAction dodge;
     private InputAction dodgeDirection;
+    private EnemyAttack enemyAttack;
     private AttackPhase phase;
     private Vector3 restPosition;
     private Vector3 cameraRestPosition;
@@ -45,6 +48,7 @@ public class PlayerCombat : MonoBehaviour
 
     private void Awake()
     {
+        enemyAttack = enemy.GetComponent<EnemyAttack>();
         restPosition = transform.localPosition;
         cameraRestPosition = dodgeCamera.localPosition;
         attack = controls.FindAction("Gameplay/Attack", throwIfNotFound: true);
@@ -63,6 +67,8 @@ public class PlayerCombat : MonoBehaviour
 
     private void OnDisable()
     {
+        if (enemyAttack != null)
+            enemyAttack.ClearCounter();
         attack.performed -= OnAttack;
         dodge.performed -= OnDodge;
         attack.Disable();
@@ -104,6 +110,7 @@ public class PlayerCombat : MonoBehaviour
         phase = AttackPhase.WindUp;
         phaseStart = Time.time;
         nextAttackTime = phaseStart + EffectiveAttackInterval;
+        resources.DelayStaminaRegeneration();
     }
 
     private void OnDodge(InputAction.CallbackContext context)
@@ -162,7 +169,7 @@ public class PlayerCombat : MonoBehaviour
             {
                 phase = AttackPhase.Recovery;
                 phaseStart = Time.time;
-                enemy.TakeDamage(EffectiveAttackDamage);
+                ResolveHit();
             }
         }
         else if (phase == AttackPhase.Recovery)
@@ -172,5 +179,24 @@ public class PlayerCombat : MonoBehaviour
             if (progress >= 1f)
                 phase = AttackPhase.Ready;
         }
+    }
+
+    private void ResolveHit()
+    {
+        if (!enemy.isActiveAndEnabled || enemy.IsDefeated || resources.IsDefeated)
+            return;
+
+        int hitDamage = EffectiveAttackDamage;
+        if (enemyAttack != null && enemyAttack.TryConsumeCounter())
+        {
+            float multiplier = counterDamageMultiplier;
+            if (float.IsNaN(multiplier) || float.IsInfinity(multiplier))
+                multiplier = 1f;
+
+            double scaled = hitDamage * (double)Mathf.Max(1f, multiplier);
+            hitDamage = (int)Math.Min(int.MaxValue, Math.Round(scaled, MidpointRounding.AwayFromZero));
+        }
+
+        enemy.TakeDamage(hitDamage);
     }
 }
