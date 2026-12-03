@@ -15,6 +15,7 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private InputActionAsset controls;
     [SerializeField] private PauseController pause;
     [SerializeField] private SceneAudio sceneAudio;
+    [SerializeField] private CombatAtmosphere atmosphere;
     [SerializeField] private EnemyHealth enemy;
     [SerializeField] private PlayerResources resources;
     [SerializeField] private UnityEngine.UI.Text dodgeHint;
@@ -236,7 +237,12 @@ public class PlayerCombat : MonoBehaviour
 
         int previousHealth = enemy.CurrentHealth;
         enemy.TakeDamage(hitDamage);
-        if (enemy.CurrentHealth < previousHealth && sceneAudio != null)
-            sceneAudio.PlayHit(counter);
+        if (enemy.CurrentHealth < previousHealth)
+        {
+            if (sceneAudio != null)
+                sceneAudio.PlayHit(counter);
+            if (atmosphere != null)
+                atmosphere.PlayImpact(counter);
+        }
     }
 }

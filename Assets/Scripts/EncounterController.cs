@@ -8,6 +8,7 @@ public class EncounterController : MonoBehaviour
 {
     [SerializeField] private RunController runController;
     [SerializeField] private SceneAudio sceneAudio;
+    [SerializeField] private CombatAtmosphere atmosphere;
     [SerializeField] private PlayerCombat playerCombat;
     [SerializeField] private PlayerResources playerResources;
     [SerializeField] private EnemyAttack enemyAttack;
@@ -265,6 +266,8 @@ public class EncounterController : MonoBehaviour
 
     private void BeginTraversal()
     {
+        if (atmosphere != null)
+            atmosphere.ClearImpacts();
         routeSelection.Hide();
         outcomePanel.SetActive(false);
         SetCombatPresentation(false);
@@ -336,6 +339,8 @@ public class EncounterController : MonoBehaviour
     private void PrepareMaskedArrival()
     {
         ShowCorridor();
+        if (atmosphere != null)
+            atmosphere.SetBossAtmosphere(runController.CurrentOption.Definition.Type == EncounterType.Boss);
         if (runController.CurrentOption.Definition.Type is EncounterType.Combat or EncounterType.Boss)
             PrepareCombatVisual();
     }
@@ -375,6 +380,8 @@ public class EncounterController : MonoBehaviour
             return;
 
         var definition = runController.CurrentOption.Definition;
+        if (atmosphere != null)
+            atmosphere.SetBossAtmosphere(definition.Type == EncounterType.Boss);
         bool combat = definition.Type is EncounterType.Combat or EncounterType.Boss;
         if (combat)
         {
