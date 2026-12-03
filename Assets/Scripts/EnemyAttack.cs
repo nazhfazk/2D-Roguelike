@@ -33,6 +33,8 @@ public class EnemyAttack : MonoBehaviour
     private float impactTime;
     private bool watchForLateDodge;
     private bool counterReady;
+    private bool doubleStrikeFollowUp;
+    private bool firstStrikeDodged;
     private IReadOnlyList<EnemyAttackType> sequence;
     private int sequenceIndex;
     private EnemyAttackType currentAttack;
@@ -50,6 +52,7 @@ public class EnemyAttack : MonoBehaviour
     internal void PrepareEncounter()
     {
         ClearCounter();
+        ResetDoubleStrike();
         sequenceIndex = 0;
         currentAttack = sequence[0];
         watchForLateDodge = false;
@@ -77,12 +80,25 @@ public class EnemyAttack : MonoBehaviour
         counterReady = false;
     }
 
-    private void OnDisable() => ClearCounter();
+    private void OnDisable()
+    {
+        ClearCounter();
+        ResetDoubleStrike();
+        phase = Phase.Idle;
+        deadline = float.PositiveInfinity;
+    }
+
+    private void ResetDoubleStrike()
+    {
+        doubleStrikeFollowUp = false;
+        firstStrikeDodged = false;
+    }
 
     // Resolve after player Updates so a lethal harpoon impact can stop a same-frame strike.
     private void LateUpdate()
     {
-        if (definition == null || !enemy.isActiveAndEnabled || enemy.IsDefeated || resources.IsDefeated)
+        if (definition == null || !resources.IsCombatActive || !enemy.isActiveAndEnabled ||
+            enemy.IsDefeated || resources.IsDefeated)
             return;
 
         switch (phase)
@@ -126,6 +142,7 @@ public class EnemyAttack : MonoBehaviour
 
     private void EnterIdle()
     {
+        ResetDoubleStrike();
         counterReady = false;
         phase = Phase.Idle;
         idleStart = Time.time;
@@ -140,10 +157,24 @@ public class EnemyAttack : MonoBehaviour
     private void BeginTelegraph()
     {
         resultLabel.text = "";
+        var attack = sequence[sequenceIndex];
+        if (attack == EnemyAttackType.DoubleStrike)
+            BeginTelegraph(EnemyAttackType.LeftSweep, definition.TelegraphDuration, "Double Strike (1/2) — dodge right");
+        else
+            BeginTelegraph(attack, definition.TelegraphDuration, attack switch
+            {
+                EnemyAttackType.LeftSweep => "Left sweep incoming - dodge right",
+                EnemyAttackType.RightSweep => "Right sweep incoming - dodge left",
+                _ => "Center slam incoming - dodge either side"
+            });
+    }
+
+    private void BeginTelegraph(EnemyAttackType attack, float duration, string instruction)
+    {
         phase = Phase.Telegraph;
         telegraphStart = Time.time;
-        deadline = telegraphStart + definition.TelegraphDuration;
-        currentAttack = sequence[sequenceIndex];
+        deadline = telegraphStart + duration;
+        currentAttack = attack;
         activeWarning = currentAttack switch
         {
             EnemyAttackType.LeftSweep => leftWarning,
@@ -151,24 +182,24 @@ public class EnemyAttack : MonoBehaviour
             _ => centerWarning
         };
         activeWarning.SetActive(true);
-        phaseLabel.text = currentAttack switch
-        {
-            EnemyAttackType.LeftSweep => "Left sweep incoming - dodge right",
-            EnemyAttackType.RightSweep => "Right sweep incoming - dodge left",
-            _ => "Center slam incoming - dodge either side"
-        };
+        phaseLabel.text = instruction;
         PresentTelegraph();
     }
 
     private void PresentTelegraph()
     {
         float remaining = deadline - Time.time;
-        float telegraphDuration = definition.TelegraphDuration;
+        float telegraphDuration = doubleStrikeFollowUp
+            ? definition.DoubleStrikeFollowUpTelegraphDuration : definition.TelegraphDuration;
         float finalDuration = Mathf.Min(player.DodgeWindow, telegraphDuration);
         if (remaining > finalDuration)
         {
             float preparationDuration = telegraphDuration - finalDuration;
-            motion.Prepare(currentAttack, Mathf.Clamp01((Time.time - telegraphStart) / preparationDuration));
+            float progress = Mathf.Clamp01((Time.time - telegraphStart) / preparationDuration);
+            if (doubleStrikeFollowUp)
+                motion.PrepareDoubleStrikeFollowUp(progress);
+            else
+                motion.Prepare(currentAttack, progress);
         }
         else
         {
@@ -180,14 +211,17 @@ public class EnemyAttack : MonoBehaviour
 
     private void PresentRecovery()
     {
-        motion.Recover(currentAttack, Mathf.Clamp01((Time.time - impactTime) / definition.RecoveryDuration));
+        motion.Recover(currentAttack, Mathf.Clamp01((Time.time - impactTime) / RecoveryDuration));
     }
+
+    private float RecoveryDuration => doubleStrikeFollowUp ? definition.DoubleStrikeRecoveryDuration : definition.RecoveryDuration;
 
     private void ResolveAttack()
     {
         phase = Phase.Attack;
         impactTime = Time.time;
-        deadline = impactTime + definition.RecoveryDuration;
+        bool firstStrike = sequence[sequenceIndex] == EnemyAttackType.DoubleStrike && !doubleStrikeFollowUp;
+        deadline = impactTime + RecoveryDuration;
         motion.Impact(currentAttack);
         ClearWarnings();
         phaseLabel.text = currentAttack == EnemyAttackType.CenterSlam ? "Slam" : "Strike";
@@ -200,7 +234,7 @@ public class EnemyAttack : MonoBehaviour
             EnemyAttackType.CenterSlam => lane != 0,
             _ => false
         };
-        counterReady = dodged && player.isActiveAndEnabled;
+        counterReady = dodged && !firstStrike && (!doubleStrikeFollowUp || firstStrikeDodged) && player.isActiveAndEnabled;
         if (dodged)
         {
             resultLabel.text = counterReady ? CounterReadyText : "Dodged - safe lane at impact";
@@ -217,6 +251,15 @@ public class EnemyAttack : MonoBehaviour
                 resultLabel.text = "Hit - stayed in the center";
 
             resources.TakeEnemyCombatDamage(definition.AttackDamage);
+        }
+
+        if (firstStrike && isActiveAndEnabled && resources.IsCombatActive && !resources.IsDefeated &&
+            enemy.isActiveAndEnabled && !enemy.IsDefeated)
+        {
+            firstStrikeDodged = dodged;
+            doubleStrikeFollowUp = true;
+            BeginTelegraph(EnemyAttackType.RightSweep, definition.DoubleStrikeFollowUpTelegraphDuration,
+                "Double Strike (2/2) — dodge left");
         }
     }
 

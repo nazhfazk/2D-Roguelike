@@ -6,7 +6,8 @@ public enum EnemyAttackType
 {
     LeftSweep,
     RightSweep,
-    CenterSlam
+    CenterSlam,
+    DoubleStrike
 }
 
 [CreateAssetMenu(menuName = "Below the Bell/Enemy Definition")]
@@ -23,6 +24,8 @@ public sealed class EnemyDefinition : ScriptableObject
     [SerializeField, Min(0.01f)] private float telegraphDuration = 1f;
     [SerializeField, Min(0.01f)] private float recoveryDuration = 1.2f;
     [SerializeField] private EnemyAttackType[] attackSequence;
+    [SerializeField, Min(0.01f)] private float doubleStrikeFollowUpTelegraphDuration = 0.8f;
+    [SerializeField, Min(0.01f)] private float doubleStrikeRecoveryDuration = 2f;
 
     [Header("Presentation")]
     [SerializeField] private Sprite initialSprite;
@@ -36,6 +39,8 @@ public sealed class EnemyDefinition : ScriptableObject
     public float IdleDuration => idleDuration;
     public float TelegraphDuration => telegraphDuration;
     public float RecoveryDuration => recoveryDuration;
+    public float DoubleStrikeFollowUpTelegraphDuration => doubleStrikeFollowUpTelegraphDuration;
+    public float DoubleStrikeRecoveryDuration => doubleStrikeRecoveryDuration;
     public IReadOnlyList<EnemyAttackType> AttackSequence => Array.AsReadOnly(attackSequence ?? Array.Empty<EnemyAttackType>());
     public Sprite InitialSprite => initialSprite;
     public RuntimeAnimatorController IdleController => idleController;
@@ -55,8 +60,14 @@ public sealed class EnemyDefinition : ScriptableObject
         if (attackSequence == null || attackSequence.Length == 0)
             throw new ArgumentException($"{context} needs an authored attack sequence.");
         foreach (var attack in attackSequence)
-            if (attack is not (EnemyAttackType.LeftSweep or EnemyAttackType.RightSweep or EnemyAttackType.CenterSlam))
+        {
+            if (attack is not (EnemyAttackType.LeftSweep or EnemyAttackType.RightSweep or
+                EnemyAttackType.CenterSlam or EnemyAttackType.DoubleStrike))
                 throw new ArgumentException($"{context} has an unsupported attack in its sequence: {attack}.");
+            if (attack == EnemyAttackType.DoubleStrike &&
+                (!IsPositiveFinite(doubleStrikeFollowUpTelegraphDuration) || !IsPositiveFinite(doubleStrikeRecoveryDuration)))
+                throw new ArgumentException($"{context} needs positive, finite Double Strike follow-up telegraph and recovery durations.");
+        }
     }
 
     private static bool IsPositiveFinite(float value) => float.IsFinite(value) && value > 0f;

@@ -52,6 +52,15 @@ public class EnemyMotion : MonoBehaviour
         ShowStrike(attack, strike.Evaluate(progress));
     }
 
+    internal void PrepareDoubleStrikeFollowUp(float progress)
+    {
+        float amount = preparation.Evaluate(progress);
+        var leftImpactOffset = new Vector2(-lunge.x, lunge.y);
+        SetPose(Vector2.LerpUnclamped(leftImpactOffset, pullback, amount),
+            Mathf.LerpUnclamped(-lungeLean, pullbackLean, amount),
+            Mathf.LerpUnclamped(lungeScale, pullbackScale, amount), 1);
+    }
+
     public void Impact(EnemyAttackType attack)
     {
         ShowStrike(attack, 1f);
