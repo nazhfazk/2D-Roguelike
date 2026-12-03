@@ -16,4 +16,44 @@ MonoBehaviour:
   displayName: Sealed Salvage Locker
   type: 1
   riskyTravel: 1
-  description: Spend extra Air for a chance at useful salvage.
+  description: Risk injury or spend additional Air to recover equipment.
+  eventNarrative: A pressure-sealed salvage locker rests among the flooded ruins.
+    Valuable equipment may still be inside.
+  eventIllustration: {fileID: -2103201110643186125, guid: 569cb5eee31cd1f41bed249cb93e92eb, type: 3}
+  eventChoices:
+  - id: force-open
+    label: Force it Open
+    kind: 1
+    airCost: 0
+    healthCost: 0
+    healthRecovery: 0
+    airRecovery: 0
+    staminaRecovery: 0
+    successChance: 0.5
+    failureDamage: 15
+    successMessage: The latch gives way and exposes the salvage.
+    failureMessage: The locker bursts under pressure.
+  - id: release-pressure
+    label: Release Pressure
+    kind: 2
+    airCost: 10
+    healthCost: 0
+    healthRecovery: 0
+    airRecovery: 0
+    staminaRecovery: 0
+    successChance: 0
+    failureDamage: 0
+    successMessage: The pressure seal releases and the locker opens.
+    failureMessage: 
+  - id: leave
+    label: Leave
+    kind: 3
+    airCost: 0
+    healthCost: 0
+    healthRecovery: 0
+    airRecovery: 0
+    staminaRecovery: 0
+    successChance: 0
+    failureDamage: 0
+    successMessage: You leave the locker sealed.
+    failureMessage: 

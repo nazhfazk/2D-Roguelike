@@ -13,7 +13,47 @@ MonoBehaviour:
   m_Name: The Bell Fragment
   m_EditorClassIdentifier: 
   id: bell-fragment
-  displayName: The Bell Fragment
+  displayName: The Cursed Anchor
   type: 1
   riskyTravel: 1
-  description: Spend extra Air to investigate a rare relic.
+  description: Spend additional Air for substantial HP or Stamina recovery.
+  eventNarrative: A corroded anchor resonates with the Drowned Bell's power. The
+    curse responds to your remaining breath.
+  eventIllustration: {fileID: -341069920894849664, guid: fc2709d245547604ea7777fb00690002, type: 3}
+  eventChoices:
+  - id: absorb-power
+    label: Absorb its Power
+    kind: 0
+    airCost: 10
+    healthCost: 0
+    healthRecovery: 0
+    airRecovery: 0
+    staminaRecovery: 40
+    successChance: 0
+    failureDamage: 0
+    successMessage: The anchor's resonance restores your strength.
+    failureMessage: 
+  - id: break-curse
+    label: Break the Curse
+    kind: 0
+    airCost: 15
+    healthCost: 0
+    healthRecovery: 40
+    airRecovery: 0
+    staminaRecovery: 0
+    successChance: 0
+    failureDamage: 0
+    successMessage: The curse breaks and the pain subsides.
+    failureMessage: 
+  - id: leave
+    label: Leave
+    kind: 3
+    airCost: 0
+    healthCost: 0
+    healthRecovery: 0
+    airRecovery: 0
+    staminaRecovery: 0
+    successChance: 0
+    failureDamage: 0
+    successMessage: You leave the relic untouched.
+    failureMessage: 

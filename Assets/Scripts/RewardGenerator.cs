@@ -43,14 +43,14 @@ public static class RewardGenerator
     }
 
     public static IReadOnlyList<RewardOffer> Generate(RunState state, string encounterId,
-        IReadOnlyList<EquipmentDefinition> catalog, int healthRecovery, int airRecovery)
+        IReadOnlyList<EquipmentDefinition> catalog, int healthRecovery, int airRecovery, bool equipmentOnly = false)
     {
         var pool = catalog.OrderBy(item => item.Id, StringComparer.Ordinal)
             .Where(item => state.GetEquipment(item.Slot)?.Id != item.Id)
             .Select(item => new RewardOffer(item)).ToList();
-        if (state.Health > 0 && state.Health < state.MaxHealth)
+        if (!equipmentOnly && state.Health > 0 && state.Health < state.MaxHealth)
             pool.Add(new RewardOffer(RewardType.Health, healthRecovery));
-        if (state.Air < state.MaxAir)
+        if (!equipmentOnly && state.Air < state.MaxAir)
             pool.Add(new RewardOffer(RewardType.Air, airRecovery));
 
         var random = new Random(GetSeed(state.Seed, state.StageIndex, encounterId));

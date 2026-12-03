@@ -16,4 +16,44 @@ MonoBehaviour:
   displayName: The Lost Diver
   type: 1
   riskyTravel: 0
-  description: Investigate a diver's signal.
+  description: Exchange Air for medical supplies or sacrifice HP to recover Air.
+  eventNarrative: A trapped diver lies among the flooded ruins. Their breathing apparatus
+    is damaged, but a small reserve of salvage supplies remains.
+  eventIllustration: {fileID: -152973913969479798, guid: 8df8547c2fbae894eb2c924157670284, type: 3}
+  eventChoices:
+  - id: help-diver
+    label: Help the Diver
+    kind: 0
+    airCost: 10
+    healthCost: 0
+    healthRecovery: 20
+    airRecovery: 0
+    staminaRecovery: 0
+    successChance: 0
+    failureDamage: 0
+    successMessage: The diver shares their remaining medical supplies.
+    failureMessage: 
+  - id: retrieve-supply
+    label: Retrieve the Supply
+    kind: 0
+    airCost: 0
+    healthCost: 10
+    healthRecovery: 0
+    airRecovery: 20
+    staminaRecovery: 0
+    successChance: 0
+    failureDamage: 0
+    successMessage: You cut through the wreckage and retrieve the diver's Air supply.
+    failureMessage: 
+  - id: leave
+    label: Leave
+    kind: 3
+    airCost: 0
+    healthCost: 0
+    healthRecovery: 0
+    airRecovery: 0
+    staminaRecovery: 0
+    successChance: 0
+    failureDamage: 0
+    successMessage: You leave the diver's supplies untouched.
+    failureMessage: 

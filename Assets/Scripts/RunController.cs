@@ -13,6 +13,7 @@ public class RunController : MonoBehaviour
         AwaitingRewardSelection,
         AwaitingRouteSelection,
         NonCombatInteraction,
+        AwaitingEventOutcome,
         Preparing,
         ExpeditionComplete,
         Defeat
@@ -39,6 +40,7 @@ public class RunController : MonoBehaviour
     public RouteOption CurrentOption { get; private set; }
     public RunPhase Phase { get; private set; }
     public int SupplyAirRecovery => supplyAirRecovery;
+    public string EventOutcome { get; private set; }
     public IReadOnlyList<RewardOffer> PendingRewards { get; private set; } = Array.Empty<RewardOffer>();
     internal event Action EquipmentChanged;
     public IReadOnlyList<RouteOption> NextOptions => Phase == RunPhase.AwaitingRouteSelection
@@ -71,6 +73,19 @@ public class RunController : MonoBehaviour
         catch (ArgumentException exception)
         {
             Debug.LogError($"Invalid expedition reward configuration: {exception.Message}", this);
+            EndRun(RunPhase.ConfigurationError);
+            return;
+        }
+
+        try
+        {
+            foreach (var definition in routeCatalog)
+                if (definition.Type == EncounterType.Event)
+                    EventResolver.Validate(definition);
+        }
+        catch (ArgumentException exception)
+        {
+            Debug.LogError($"Invalid expedition event configuration: {exception.Message}", this);
             EndRun(RunPhase.ConfigurationError);
         }
     }
@@ -140,11 +155,53 @@ public class RunController : MonoBehaviour
 
     internal bool CompleteInteraction(int encounterId)
     {
-        if (Phase != RunPhase.NonCombatInteraction)
+        if (Phase != RunPhase.NonCombatInteraction || CurrentOption.Definition.Type != EncounterType.Supply)
             return false;
 
-        int airRecovery = CurrentOption.Definition.Type == EncounterType.Supply ? supplyAirRecovery : 0;
-        return CompleteEncounter(encounterId, airRecovery);
+        return CompleteEncounter(encounterId, supplyAirRecovery);
+    }
+
+    public bool TryResolveEvent(EventChoice choice)
+    {
+        if (!isActiveAndEnabled || Phase != RunPhase.NonCombatInteraction || choice == null ||
+            CurrentOption.Definition.Type != EncounterType.Event || CurrentOption.DestinationStage != State.StageIndex ||
+            playerResources.IsCombatActive || !CurrentOption.Definition.EventChoices.Contains(choice) ||
+            EventResolver.GetUnavailableReason(State, choice) != null ||
+            !playerResources.TryLockEncounterCompletion(State.StageIndex))
+            return false;
+
+        Phase = RunPhase.AwaitingEventOutcome;
+        var result = EventResolver.Apply(State, playerResources, CurrentOption.Definition.Id, choice);
+        EventOutcome = result.Message;
+        if (!playerResources.IsDefeated)
+        {
+            int healthBeforeDrowning = State.Health;
+            playerResources.ApplyDrowningDamage(drowningDamage);
+            if (State.Health < healthBeforeDrowning)
+                EventOutcome += $"\nDrowning cost {healthBeforeDrowning - State.Health} HP.";
+        }
+
+        if (playerResources.IsDefeated)
+            EndRun(RunPhase.Defeat);
+        else if (result.EquipmentSalvage)
+        {
+            PendingRewards = GenerateRewards(equipmentOnly: true);
+            if (PendingRewards.Count == 0)
+                EventOutcome += "\nThere is no useful equipment left inside.";
+        }
+
+        return true;
+    }
+
+    public bool TryAcknowledgeEventOutcome()
+    {
+        if (!isActiveAndEnabled || !playerResources.isActiveAndEnabled || playerResources.IsDefeated ||
+            Phase != RunPhase.AwaitingEventOutcome || EventOutcome == null)
+            return false;
+
+        EventOutcome = null;
+        Phase = PendingRewards.Count > 0 ? RunPhase.AwaitingRewardSelection : RunPhase.AwaitingRouteSelection;
+        return true;
     }
 
     private bool CompleteEncounter(int encounterId, int airRecovery = 0)
@@ -167,10 +224,13 @@ public class RunController : MonoBehaviour
 
     private void BeginRewardSelection()
     {
-        PendingRewards = RewardGenerator.Generate(State, CurrentOption.Definition.Id, equipmentCatalog,
-            medicalSalvageRecovery, airCanisterRecovery);
+        PendingRewards = GenerateRewards(equipmentOnly: false);
         Phase = PendingRewards.Count > 0 ? RunPhase.AwaitingRewardSelection : RunPhase.AwaitingRouteSelection;
     }
+
+    private IReadOnlyList<RewardOffer> GenerateRewards(bool equipmentOnly) =>
+        RewardGenerator.Generate(State, CurrentOption.Definition.Id, equipmentCatalog,
+            medicalSalvageRecovery, airCanisterRecovery, equipmentOnly);
 
     internal void MarkDefeated()
     {

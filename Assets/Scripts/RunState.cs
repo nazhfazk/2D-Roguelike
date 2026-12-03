@@ -127,7 +127,7 @@ public sealed class RunState
         return true;
     }
 
-    internal void RegenerateStamina(float amount)
+    internal void RecoverStamina(float amount)
     {
         if (amount > 0f)
             Stamina = Math.Min(MaxStamina, Stamina + amount);

@@ -21,6 +21,7 @@ public class EncounterController : MonoBehaviour
     [SerializeField] private EventSystem eventSystem;
     [SerializeField] private RouteSelectionUI routeSelection;
     [SerializeField] private RewardSelectionUI rewardSelection;
+    [SerializeField] private EventSelectionUI eventSelection;
     [SerializeField] private CorridorTraversal corridorTraversal;
     [SerializeField] private Sprite combatAndSupplyPlate;
     [SerializeField] private GameObject corridorView;
@@ -29,12 +30,14 @@ public class EncounterController : MonoBehaviour
     private bool awaitingTraversal;
     private bool combatVisualPrepared;
     private int arrivalFrame = -1;
+    private int eventOutcomeFrame;
 
     private void Awake()
     {
         outcomePanel.SetActive(false);
         routeSelection.Hide();
         rewardSelection.Hide();
+        eventSelection.Hide();
         ShowCorridor();
     }
 
@@ -55,8 +58,12 @@ public class EncounterController : MonoBehaviour
     private void OnEnable()
     {
         retryButton.onClick.AddListener(OnOutcomeAction);
-        if (runController.Phase is RunController.RunPhase.AwaitingRouteSelection or RunController.RunPhase.AwaitingRewardSelection)
+        if (runController.Phase is RunController.RunPhase.AwaitingRouteSelection or
+            RunController.RunPhase.AwaitingRewardSelection or RunController.RunPhase.AwaitingEventOutcome)
             ShowOutcome();
+        else if (runController.Phase == RunController.RunPhase.NonCombatInteraction &&
+            runController.CurrentOption.Definition.Type == EncounterType.Event)
+            eventSelection.Show(runController, ShowOutcome);
     }
 
     private void OnDisable()
@@ -65,6 +72,8 @@ public class EncounterController : MonoBehaviour
             retryButton.onClick.RemoveListener(OnOutcomeAction);
         if (rewardSelection != null && rewardSelection.gameObject.activeSelf)
             rewardSelection.Hide();
+        if (eventSelection != null && eventSelection.gameObject.activeSelf)
+            eventSelection.Hide();
         if (awaitingTraversal)
         {
             awaitingTraversal = false;
@@ -122,8 +131,13 @@ public class EncounterController : MonoBehaviour
     private void ShowOutcome()
     {
         rewardSelection.Hide();
+        eventSelection.Hide();
         switch (runController.Phase)
         {
+            case RunController.RunPhase.AwaitingEventOutcome:
+                eventOutcomeFrame = Time.frameCount;
+                ShowPanel(runController.EventOutcome, "Continue");
+                break;
             case RunController.RunPhase.AwaitingRewardSelection:
                 outcomePanel.SetActive(false);
                 routeSelection.Hide();
@@ -146,7 +160,10 @@ public class EncounterController : MonoBehaviour
                 ShowPanel("Expedition test complete\nBell-Warden stand-in cleared", "Retry");
                 break;
             case RunController.RunPhase.Defeat:
-                ShowPanel("Expedition Defeat", "Retry");
+                if (runController.EventOutcome != null)
+                    eventOutcomeFrame = Time.frameCount;
+                ShowPanel(runController.EventOutcome == null
+                    ? "Expedition Defeat" : $"Expedition Defeat\n{runController.EventOutcome}", "Retry");
                 break;
         }
     }
@@ -165,11 +182,17 @@ public class EncounterController : MonoBehaviour
     {
         if (!retryButton.interactable)
             return;
+        if (runController.EventOutcome != null && Time.frameCount == eventOutcomeFrame)
+            return;
 
         switch (runController.Phase)
         {
             case RunController.RunPhase.NonCombatInteraction:
                 if (runController.CompleteInteraction(runController.State.StageIndex))
+                    ShowOutcome();
+                break;
+            case RunController.RunPhase.AwaitingEventOutcome:
+                if (runController.TryAcknowledgeEventOutcome())
                     ShowOutcome();
                 break;
             case RunController.RunPhase.ExpeditionComplete:
@@ -322,8 +345,10 @@ public class EncounterController : MonoBehaviour
             if (definition.Type == EncounterType.Supply)
                 ShowPanel($"{definition.DisplayName}\nRestore up to {runController.SupplyAirRecovery} Air.", "Claim Supply");
             else
-                ShowPanel($"{definition.DisplayName} (temporary event)\n{definition.Description}\n" +
-                    "Event effects are planned for Milestone 4.", "Complete Event");
+            {
+                outcomePanel.SetActive(false);
+                eventSelection.Show(runController, ShowOutcome);
+            }
             return;
         }
 

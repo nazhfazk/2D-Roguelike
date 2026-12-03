@@ -80,14 +80,30 @@ public class PlayerResources : MonoBehaviour
 
     internal bool ApplyEncounterCompletion(int encounterId, int drowningDamage, int airRecovery)
     {
-        if (!isActiveAndEnabled || IsDefeated || !run.TryMarkEncounterCompleted(encounterId))
+        if (!TryLockEncounterCompletion(encounterId))
             return false;
 
         RecoverAir(airRecovery);
+        ApplyDrowningDamage(drowningDamage);
+        return true;
+    }
+
+    internal bool TryLockEncounterCompletion(int encounterId) =>
+        isActiveAndEnabled && !IsDefeated && run.TryMarkEncounterCompleted(encounterId);
+
+    internal void ApplyDrowningDamage(int drowningDamage)
+    {
         if (IsDrowning)
             TakeDamage(drowningDamage);
+    }
 
-        return true;
+    internal void RecoverStamina(float amount)
+    {
+        if (!isActiveAndEnabled || IsDefeated || amount <= 0f)
+            return;
+
+        run.RecoverStamina(amount);
+        RefreshStamina();
     }
 
     public void TakeDamage(int damage)
@@ -121,8 +137,7 @@ public class PlayerResources : MonoBehaviour
             return;
 
         float elapsed = Mathf.Min(Time.deltaTime, Time.time - regenerateAt);
-        run.RegenerateStamina(EffectiveStaminaRegenRate * elapsed);
-        RefreshStamina();
+        RecoverStamina(EffectiveStaminaRegenRate * elapsed);
     }
 
     internal void RefreshHealth()
