@@ -7,6 +7,7 @@ public class EnemyHealth : MonoBehaviour
     [SerializeField] private Animator spriteAnimator;
     [SerializeField] private RectTransform healthFill;
     [SerializeField] private Text healthLabel;
+    [SerializeField] private Text healthValue;
     [SerializeField, Min(0.01f)] private float flashDuration = 0.12f;
     [SerializeField] private Color hitColor = new Color(1f, 0.35f, 0.24f);
 
@@ -87,6 +88,13 @@ public class EnemyHealth : MonoBehaviour
     private void UpdateHealthBar()
     {
         healthFill.anchorMax = new Vector2((float)CurrentHealth / definition.MaxHealth, 1f);
+        if (healthValue != null)
+        {
+            healthLabel.text = definition.DisplayName;
+            healthValue.text = $"{CurrentHealth} / {definition.MaxHealth}";
+            return;
+        }
+
         healthLabel.text = IsDefeated
             ? $"{definition.DisplayName} defeated"
             : $"{definition.DisplayName}  {CurrentHealth} / {definition.MaxHealth}";

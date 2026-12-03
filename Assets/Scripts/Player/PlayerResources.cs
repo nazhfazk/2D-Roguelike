@@ -11,6 +11,7 @@ public class PlayerResources : MonoBehaviour
     [SerializeField] private Text staminaLabel;
     [SerializeField] private RectTransform staminaFill;
     [SerializeField] private Text airLabel;
+    [SerializeField] private Text drowningLabel;
     [SerializeField] private RectTransform airFill;
     [SerializeField] private Color drowningColor = new Color(1f, 0.56f, 0.36f);
 
@@ -159,10 +160,12 @@ public class PlayerResources : MonoBehaviour
     private void RefreshAir()
     {
         airFill.anchorMax = new Vector2((float)run.Air / run.MaxAir, 1f);
-        airLabel.text = IsDrowning
+        airLabel.text = IsDrowning && drowningLabel == null
             ? $"Air  0 / {run.MaxAir}   Drowning: damage on encounter completion"
             : $"Air  {run.Air} / {run.MaxAir}";
         airLabel.color = IsDrowning ? drowningColor : normalAirLabelColor;
+        if (drowningLabel != null)
+            drowningLabel.enabled = IsDrowning;
     }
 
     private void RefreshStamina()
