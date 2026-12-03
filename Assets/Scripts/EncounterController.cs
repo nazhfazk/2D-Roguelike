@@ -296,8 +296,10 @@ public class EncounterController : MonoBehaviour
             return;
 
         // Only the sprite and idle animation are prepared here. Attack timing starts on arrival.
+        var enemy = runController.CurrentOption.Definition.Enemy;
         enemyHealth.gameObject.SetActive(true);
-        enemyHealth.ResetForEncounter();
+        enemyAttack.Configure(enemy);
+        enemyHealth.PrepareEncounter(enemy);
         combatVisualPrepared = true;
     }
 

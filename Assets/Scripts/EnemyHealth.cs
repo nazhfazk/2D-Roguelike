@@ -3,7 +3,6 @@ using UnityEngine.UI;
 
 public class EnemyHealth : MonoBehaviour
 {
-    [SerializeField, Min(1)] private int maxHealth = 100;
     [SerializeField] private SpriteRenderer body;
     [SerializeField] private Animator spriteAnimator;
     [SerializeField] private RectTransform healthFill;
@@ -15,31 +14,39 @@ public class EnemyHealth : MonoBehaviour
     private Vector3 restPosition;
     private Quaternion restRotation;
     private float flashTimeLeft;
+    private EnemyDefinition definition;
 
     public int CurrentHealth { get; private set; }
     public bool IsDefeated => CurrentHealth == 0;
 
     private void Awake()
     {
-        CurrentHealth = maxHealth;
         normalColor = body.color;
         restPosition = body.transform.localPosition;
         restRotation = body.transform.localRotation;
-        UpdateHealthBar();
     }
 
-    internal void ResetForEncounter()
+    internal void PrepareEncounter(EnemyDefinition enemyDefinition)
     {
-        CurrentHealth = maxHealth;
+        definition = enemyDefinition;
+        CurrentHealth = definition.MaxHealth;
         flashTimeLeft = 0f;
         body.transform.SetLocalPositionAndRotation(restPosition, restRotation);
+        body.transform.localScale = Vector3.one * definition.VisualScale;
         body.color = normalColor;
+        body.sprite = definition.InitialSprite;
 
         if (spriteAnimator != null)
         {
-            spriteAnimator.enabled = true;
-            spriteAnimator.Rebind();
-            spriteAnimator.Update(0f);
+            var controller = definition.IdleController;
+            if (spriteAnimator.runtimeAnimatorController != controller)
+                spriteAnimator.runtimeAnimatorController = controller;
+            spriteAnimator.enabled = controller != null;
+            if (spriteAnimator.enabled)
+            {
+                spriteAnimator.Rebind();
+                spriteAnimator.Update(0f);
+            }
         }
 
         UpdateHealthBar();
@@ -79,9 +86,9 @@ public class EnemyHealth : MonoBehaviour
 
     private void UpdateHealthBar()
     {
-        healthFill.anchorMax = new Vector2((float)CurrentHealth / maxHealth, 1f);
+        healthFill.anchorMax = new Vector2((float)CurrentHealth / definition.MaxHealth, 1f);
         healthLabel.text = IsDefeated
-            ? "Drowned Drifter defeated"
-            : $"Drowned Drifter  {CurrentHealth} / {maxHealth}";
+            ? $"{definition.DisplayName} defeated"
+            : $"{definition.DisplayName}  {CurrentHealth} / {definition.MaxHealth}";
     }
 }

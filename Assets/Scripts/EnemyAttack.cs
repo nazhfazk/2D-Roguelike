@@ -15,10 +15,6 @@ public class EnemyAttack : MonoBehaviour
     [SerializeField] private PlayerCombat player;
     [SerializeField] private PlayerResources resources;
     [SerializeField] private EnemyMotion motion;
-    [SerializeField, Min(1)] private int damage = 20;
-    [SerializeField, Min(0.01f)] private float idleDuration = 1.5f;
-    [SerializeField, Min(0.01f)] private float telegraphDuration = 1f;
-    [SerializeField, Min(0.01f)] private float recoveryDuration = 1.2f;
     [SerializeField] private GameObject leftWarning;
     [SerializeField] private GameObject rightWarning;
     [SerializeField] private Text phaseLabel;
@@ -32,11 +28,13 @@ public class EnemyAttack : MonoBehaviour
     private float impactTime;
     private bool watchForLateDodge;
     private int unsafeLane = -1;
-    internal int EffectiveDamage => resources.GetEnemyCombatDamage(damage);
+    private EnemyDefinition definition;
+    internal int EffectiveDamage => definition != null ? resources.GetEnemyCombatDamage(definition.AttackDamage) : 0;
 
-    private void Start()
+    internal void Configure(EnemyDefinition enemyDefinition)
     {
-        PrepareEncounter();
+        definition = enemyDefinition;
+        motion.ResetPose();
     }
 
     internal void PrepareEncounter()
@@ -51,7 +49,7 @@ public class EnemyAttack : MonoBehaviour
     // Resolve after player Updates so a lethal harpoon impact can stop a same-frame strike.
     private void LateUpdate()
     {
-        if (!enemy.isActiveAndEnabled || enemy.IsDefeated || resources.IsDefeated)
+        if (definition == null || !enemy.isActiveAndEnabled || enemy.IsDefeated || resources.IsDefeated)
             return;
 
         switch (phase)
@@ -92,7 +90,7 @@ public class EnemyAttack : MonoBehaviour
     {
         phase = Phase.Idle;
         idleStart = Time.time;
-        deadline = idleStart + idleDuration;
+        deadline = idleStart + definition.IdleDuration;
         motion.ResetPose();
         phaseLabel.text = "";
         resultLabel.text = "";
@@ -103,7 +101,7 @@ public class EnemyAttack : MonoBehaviour
     {
         phase = Phase.Telegraph;
         telegraphStart = Time.time;
-        deadline = telegraphStart + telegraphDuration;
+        deadline = telegraphStart + definition.TelegraphDuration;
         ShowWarning(unsafeLane);
         phaseLabel.text = unsafeLane < 0
             ? "Left sweep incoming - dodge right"
@@ -114,6 +112,7 @@ public class EnemyAttack : MonoBehaviour
     private void PresentTelegraph()
     {
         float remaining = deadline - Time.time;
+        float telegraphDuration = definition.TelegraphDuration;
         float finalDuration = Mathf.Min(player.DodgeWindow, telegraphDuration);
         if (remaining > finalDuration)
         {
@@ -132,14 +131,14 @@ public class EnemyAttack : MonoBehaviour
     private void PresentRecovery()
     {
         // The next sweep's lane is already queued, so recover from the opposite side.
-        motion.Recover(-unsafeLane, Mathf.Clamp01((Time.time - impactTime) / recoveryDuration));
+        motion.Recover(-unsafeLane, Mathf.Clamp01((Time.time - impactTime) / definition.RecoveryDuration));
     }
 
     private void ResolveAttack()
     {
         phase = Phase.Attack;
         impactTime = Time.time;
-        deadline = impactTime + recoveryDuration;
+        deadline = impactTime + definition.RecoveryDuration;
         motion.Impact(unsafeLane);
         ShowWarning(0);
         phaseLabel.text = "Strike";
@@ -160,7 +159,7 @@ public class EnemyAttack : MonoBehaviour
             else
                 resultLabel.text = "Hit - stayed in the center";
 
-            resources.TakeEnemyCombatDamage(damage);
+            resources.TakeEnemyCombatDamage(definition.AttackDamage);
         }
         unsafeLane = -unsafeLane;
     }

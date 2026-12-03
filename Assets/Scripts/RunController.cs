@@ -80,12 +80,20 @@ public class RunController : MonoBehaviour
         try
         {
             foreach (var definition in routeCatalog)
+            {
                 if (definition.Type == EncounterType.Event)
                     EventResolver.Validate(definition);
+                else if (definition.Type is EncounterType.Combat or EncounterType.Boss)
+                {
+                    if (definition.Enemy == null)
+                        throw new ArgumentException($"Encounter '{definition.Id}' needs an enemy definition.");
+                    definition.Enemy.Validate(definition.Id);
+                }
+            }
         }
         catch (ArgumentException exception)
         {
-            Debug.LogError($"Invalid expedition event configuration: {exception.Message}", this);
+            Debug.LogError($"Invalid expedition encounter configuration: {exception.Message}", this);
             EndRun(RunPhase.ConfigurationError);
         }
     }

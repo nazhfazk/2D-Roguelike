@@ -17,3 +17,7 @@ MonoBehaviour:
   type: 3
   riskyTravel: 0
   description: Fixed final guardian.
+  enemy: {fileID: 11400000, guid: b7606da9539440f4493be273729fc0a7, type: 2}
+  eventNarrative: 
+  eventIllustration: {fileID: 0}
+  eventChoices: []

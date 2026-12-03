@@ -11928,7 +11928,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bbcd72b3a2670a40b8867d1c5bac19a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 100
   body: {fileID: 2057757634}
   spriteAnimator: {fileID: 2057757637}
   healthFill: {fileID: 2104786536}
@@ -11951,10 +11950,6 @@ MonoBehaviour:
   player: {fileID: 284738317}
   resources: {fileID: 284738318}
   motion: {fileID: 1509601443}
-  damage: 20
-  idleDuration: 1.5
-  telegraphDuration: 1
-  recoveryDuration: 1.2
   leftWarning: {fileID: 1919525586}
   rightWarning: {fileID: 422197690}
   phaseLabel: {fileID: 985950103}
