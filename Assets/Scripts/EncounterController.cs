@@ -22,6 +22,7 @@ public class EncounterController : MonoBehaviour
     [SerializeField] private RouteSelectionUI routeSelection;
     [SerializeField] private RewardSelectionUI rewardSelection;
     [SerializeField] private EventSelectionUI eventSelection;
+    [SerializeField] private TerminalOutcomeUI terminalOutcome;
     [SerializeField] private CorridorTraversal corridorTraversal;
     [SerializeField] private Sprite combatAndSupplyPlate;
     [SerializeField] private GameObject corridorView;
@@ -31,10 +32,13 @@ public class EncounterController : MonoBehaviour
     private bool combatVisualPrepared;
     private int arrivalFrame = -1;
     private int eventOutcomeFrame;
+    private int terminalOutcomeFrame;
+    private bool restarting;
 
     private void Awake()
     {
         outcomePanel.SetActive(false);
+        terminalOutcome.gameObject.SetActive(false);
         routeSelection.Hide();
         rewardSelection.Hide();
         eventSelection.Hide();
@@ -58,8 +62,10 @@ public class EncounterController : MonoBehaviour
     private void OnEnable()
     {
         retryButton.onClick.AddListener(OnOutcomeAction);
+        terminalOutcome.RestartButton.onClick.AddListener(RestartExpedition);
         if (runController.Phase is RunController.RunPhase.AwaitingRouteSelection or
-            RunController.RunPhase.AwaitingRewardSelection or RunController.RunPhase.AwaitingEventOutcome)
+            RunController.RunPhase.AwaitingRewardSelection or RunController.RunPhase.AwaitingEventOutcome or
+            RunController.RunPhase.ExpeditionComplete or RunController.RunPhase.Defeat)
             ShowOutcome();
         else if (runController.Phase == RunController.RunPhase.NonCombatInteraction &&
             runController.CurrentOption.Definition.Type == EncounterType.Event)
@@ -70,6 +76,8 @@ public class EncounterController : MonoBehaviour
     {
         if (retryButton != null)
             retryButton.onClick.RemoveListener(OnOutcomeAction);
+        if (terminalOutcome != null && terminalOutcome.RestartButton != null)
+            terminalOutcome.RestartButton.onClick.RemoveListener(RestartExpedition);
         if (rewardSelection != null && rewardSelection.gameObject.activeSelf)
             rewardSelection.Hide();
         if (eventSelection != null && eventSelection.gameObject.activeSelf)
@@ -157,15 +165,34 @@ public class EncounterController : MonoBehaviour
                 }
                 break;
             case RunController.RunPhase.ExpeditionComplete:
-                ShowPanel($"Expedition Complete\n{runController.CurrentOption.Definition.DisplayName} Defeated", "Retry");
-                break;
             case RunController.RunPhase.Defeat:
-                if (runController.EventOutcome != null)
-                    eventOutcomeFrame = Time.frameCount;
-                ShowPanel(runController.EventOutcome == null
-                    ? "Expedition Defeat" : $"Expedition Defeat\n{runController.EventOutcome}", "Retry");
+                ShowTerminalOutcome();
                 break;
         }
+    }
+
+    private void ShowTerminalOutcome()
+    {
+        outcomePanel.SetActive(false);
+        routeSelection.Hide();
+        ShowCorridor();
+        SetCombatPresentation(false);
+        terminalOutcomeFrame = Time.frameCount;
+        terminalOutcome.Show(runController.Phase == RunController.RunPhase.ExpeditionComplete,
+            runController.State, runController.Route.Stages.Count, runController.DefeatReason);
+        terminalOutcome.RestartButton.interactable = !restarting;
+        eventSystem.SetSelectedGameObject(terminalOutcome.RestartButton.gameObject);
+    }
+
+    private void RestartExpedition()
+    {
+        if (Time.frameCount == terminalOutcomeFrame || restarting || !terminalOutcome.gameObject.activeInHierarchy ||
+            runController.Phase is not (RunController.RunPhase.ExpeditionComplete or RunController.RunPhase.Defeat))
+            return;
+
+        restarting = true;
+        terminalOutcome.RestartButton.interactable = false;
+        SceneManager.LoadSceneAsync(gameObject.scene.buildIndex);
     }
 
     private void ShowPanel(string message, string action)
@@ -194,11 +221,6 @@ public class EncounterController : MonoBehaviour
             case RunController.RunPhase.AwaitingEventOutcome:
                 if (runController.TryAcknowledgeEventOutcome())
                     ShowOutcome();
-                break;
-            case RunController.RunPhase.ExpeditionComplete:
-            case RunController.RunPhase.Defeat:
-                retryButton.interactable = false;
-                SceneManager.LoadSceneAsync(gameObject.scene.buildIndex);
                 break;
         }
     }

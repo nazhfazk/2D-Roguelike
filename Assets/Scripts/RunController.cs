@@ -41,6 +41,7 @@ public class RunController : MonoBehaviour
     public RunPhase Phase { get; private set; }
     public int SupplyAirRecovery => supplyAirRecovery;
     public string EventOutcome { get; private set; }
+    public string DefeatReason { get; private set; }
     public IReadOnlyList<RewardOffer> PendingRewards { get; private set; } = Array.Empty<RewardOffer>();
     internal event Action EquipmentChanged;
     public IReadOnlyList<RouteOption> NextOptions => Phase == RunPhase.AwaitingRouteSelection
@@ -190,7 +191,7 @@ public class RunController : MonoBehaviour
         }
 
         if (playerResources.IsDefeated)
-            EndRun(RunPhase.Defeat);
+            EndRun(RunPhase.Defeat, EventOutcome);
         else if (result.EquipmentSalvage)
         {
             PendingRewards = GenerateRewards(equipmentOnly: true);
@@ -219,7 +220,7 @@ public class RunController : MonoBehaviour
             return false;
 
         if (playerResources.IsDefeated)
-            EndRun(RunPhase.Defeat);
+            EndRun(RunPhase.Defeat, "Drowning proved fatal after the encounter.");
         else if (encounterId == Route.Stages.Count)
             EndRun(RunPhase.ExpeditionComplete);
         else if (CurrentOption.Definition.Type == EncounterType.Combat)
@@ -243,7 +244,7 @@ public class RunController : MonoBehaviour
     internal void MarkDefeated()
     {
         if (Phase == RunPhase.ActiveCombat && playerResources.IsDefeated)
-            EndRun(RunPhase.Defeat);
+            EndRun(RunPhase.Defeat, $"You fell in combat against {CurrentOption.Definition.Enemy.DisplayName}.");
     }
 
     public bool TrySelectNextOption(RouteOption option)
@@ -270,9 +271,10 @@ public class RunController : MonoBehaviour
         return true;
     }
 
-    private void EndRun(RunPhase outcome)
+    private void EndRun(RunPhase outcome, string defeatReason = null)
     {
         PendingRewards = Array.Empty<RewardOffer>();
+        DefeatReason = defeatReason;
         Phase = outcome;
         playerResources.enabled = false;
     }
