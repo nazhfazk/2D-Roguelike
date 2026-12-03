@@ -12,10 +12,12 @@ public sealed class TerminalOutcomeUI : MonoBehaviour
     [SerializeField] private Text equipment;
     [SerializeField] private Text restartLabel;
     [SerializeField] private Button restartButton;
+    [SerializeField] private Button mainMenuButton;
     [SerializeField] private Color victoryColor = new Color(.94f, .76f, .47f);
     [SerializeField] private Color defeatColor = new Color(.96f, .62f, .55f);
 
     internal Button RestartButton => restartButton;
+    internal Button MainMenuButton => mainMenuButton;
 
     internal void Show(bool victory, RunState state, int stageCount, string defeatReason)
     {
@@ -33,6 +35,7 @@ public sealed class TerminalOutcomeUI : MonoBehaviour
             $"Charm  {Equipped(EquipmentSlot.Charm)}";
         restartLabel.text = victory ? "New Expedition" : "Try Again";
         restartButton.interactable = true;
+        mainMenuButton.interactable = true;
         gameObject.SetActive(true);
 
         string Equipped(EquipmentSlot slot) => EquipmentDisplayText.Name(slot, state.GetEquipment(slot));

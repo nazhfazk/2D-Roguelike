@@ -33,7 +33,7 @@ public class EncounterController : MonoBehaviour
     private int arrivalFrame = -1;
     private int eventOutcomeFrame;
     private int terminalOutcomeFrame;
-    private bool restarting;
+    private bool loadingScene;
 
     private void Awake()
     {
@@ -63,6 +63,7 @@ public class EncounterController : MonoBehaviour
     {
         retryButton.onClick.AddListener(OnOutcomeAction);
         terminalOutcome.RestartButton.onClick.AddListener(RestartExpedition);
+        terminalOutcome.MainMenuButton.onClick.AddListener(ReturnToMainMenu);
         if (runController.Phase is RunController.RunPhase.AwaitingRouteSelection or
             RunController.RunPhase.AwaitingRewardSelection or RunController.RunPhase.AwaitingEventOutcome or
             RunController.RunPhase.ExpeditionComplete or RunController.RunPhase.Defeat)
@@ -78,6 +79,8 @@ public class EncounterController : MonoBehaviour
             retryButton.onClick.RemoveListener(OnOutcomeAction);
         if (terminalOutcome != null && terminalOutcome.RestartButton != null)
             terminalOutcome.RestartButton.onClick.RemoveListener(RestartExpedition);
+        if (terminalOutcome != null && terminalOutcome.MainMenuButton != null)
+            terminalOutcome.MainMenuButton.onClick.RemoveListener(ReturnToMainMenu);
         if (rewardSelection != null && rewardSelection.gameObject.activeSelf)
             rewardSelection.Hide();
         if (eventSelection != null && eventSelection.gameObject.activeSelf)
@@ -180,19 +183,26 @@ public class EncounterController : MonoBehaviour
         terminalOutcomeFrame = Time.frameCount;
         terminalOutcome.Show(runController.Phase == RunController.RunPhase.ExpeditionComplete,
             runController.State, runController.Route.Stages.Count, runController.DefeatReason);
-        terminalOutcome.RestartButton.interactable = !restarting;
+        terminalOutcome.RestartButton.interactable = !loadingScene;
+        terminalOutcome.MainMenuButton.interactable = !loadingScene;
         eventSystem.SetSelectedGameObject(terminalOutcome.RestartButton.gameObject);
     }
 
-    private void RestartExpedition()
+    private void RestartExpedition() => LoadTerminalDestination(gameObject.scene.path);
+
+    private void ReturnToMainMenu() => LoadTerminalDestination(MainMenuController.MenuScenePath);
+
+    private void LoadTerminalDestination(string scenePath)
     {
-        if (Time.frameCount == terminalOutcomeFrame || restarting || !terminalOutcome.gameObject.activeInHierarchy ||
+        if (Time.frameCount == terminalOutcomeFrame || loadingScene || !terminalOutcome.gameObject.activeInHierarchy ||
             runController.Phase is not (RunController.RunPhase.ExpeditionComplete or RunController.RunPhase.Defeat))
             return;
 
-        restarting = true;
+        loadingScene = true;
         terminalOutcome.RestartButton.interactable = false;
-        SceneManager.LoadSceneAsync(gameObject.scene.buildIndex);
+        terminalOutcome.MainMenuButton.interactable = false;
+        Time.timeScale = 1f;
+        SceneManager.LoadSceneAsync(scenePath);
     }
 
     private void ShowPanel(string message, string action)

@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 8c9cfa26abfee488c85f1582747f6a02
+    path: Assets/Scenes/MainMenu.unity
+    guid: ed96ba6bc83fe4347ae7171c8a221266
   - enabled: 1
     path: Assets/Scenes/CombatSlice.unity
     guid: 01cf921b14cb25d458d3d99f381a1d0a
